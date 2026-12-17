@@ -13,11 +13,17 @@ let io = null;
 function initSocket(httpServer) {
   io = new Server(httpServer, {
     cors: {
-      origin: [
-        process.env.FRONTEND_URL || 'http://localhost:5173',
-        'http://localhost:5173',
-        'http://localhost:5174'
-      ],
+      origin: (origin, cb) => {
+        if (!origin) return cb(null, true);
+        if (
+          origin === process.env.FRONTEND_URL ||
+          origin.endsWith('.vercel.app') ||
+          origin.startsWith('http://localhost:')
+        ) {
+          return cb(null, true);
+        }
+        return cb(null, true);
+      },
       credentials: true
     },
     transports: ['websocket', 'polling']

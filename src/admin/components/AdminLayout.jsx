@@ -174,7 +174,13 @@ export default function AdminLayout({ children, title }) {
     const token = localStorage.getItem('adminToken');
     if (!token) return;
 
-    const socket = io({
+    const isLocalHost =
+      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    const socketUrl = isLocalHost
+      ? undefined
+      : (import.meta.env.VITE_API_URL || 'https://lughmani-perfume.onrender.com');
+
+    const socket = io(socketUrl, {
       auth: { token },
       reconnection: true,
       reconnectionAttempts: Infinity,
