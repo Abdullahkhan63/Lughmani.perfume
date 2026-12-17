@@ -1,0 +1,88 @@
+const express = require('express');
+const { getPool, sql } = require('../config/db');
+const { adminAuthMiddleware } = require('../middleware/auth');
+const { emitAdminNotificationSync } = require('../services/realtimeService');
+
+const router = express.Router();
+router.use(adminAuthMiddleware);
+
+// GET /api/admin/notifications - Fetch persistent notifications + unread count
+router.get('/', async (req, res) => {
+  try {
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit || '50', 10)));
+    const pool = await getPool();
+
+    const listRes = await pool.request()
+      .input('limit', sql.Int, limit)
+      .query(`
+        SELECT * FROM AdminNotifications
+        ORDER BY created_at DESC
+        OFFSET 0 ROWS FETCH NEXT @limit ROWS ONLY
+      `);
+
+    const unreadRes = await pool.request()
+      .query(`SELECT COUNT(*) as unread_count FROM AdminNotifications WHERE is_read = false`);
+
+    res.json({
+      notifications: listRes.recordset,
+      unreadCount: parseInt(unreadRes.recordset[0]?.unread_count || 0, 10)
+    });
+  } catch (err) {
+    console.error('Admin notifications fetch error:', err);
+    res.status(500).json({ error: 'Failed to load notifications.' });
+  }
+});
+
+// PATCH /api/admin/notifications/read-all - Mark all notifications as read
+router.patch('/read-all', async (req, res) => {
+  try {
+    const pool = await getPool();
+    await pool.request().query(`UPDATE AdminNotifications SET is_read = true WHERE is_read = false`);
+    emitAdminNotificationSync('admin:notifications:read_all', { at: new Date().toISOString() });
+    res.json({ message: 'All notifications marked as read.' });
+  } catch (err) {
+    console.error('Mark all notifications read error:', err);
+    res.status(500).json({ error: 'Failed to mark notifications as read.' });
+  }
+});
+
+// PATCH /api/admin/notifications/:id/read - Mark single notification as read
+router.patch('/:id/read', async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id)) return res.status(400).json({ error: 'Invalid notification ID.' });
+
+    const pool = await getPool();
+    await pool.request()
+      .input('id', sql.Int, id)
+      .query(`UPDATE AdminNotifications SET is_read = true WHERE id = @id`);
+
+    emitAdminNotificationSync('admin:notification:read', { id });
+    res.json({ message: 'Notification marked as read.', id });
+  } catch (err) {
+    console.error('Mark notification read error:', err);
+    res.status(500).json({ error: 'Failed to update notification.' });
+  }
+});
+
+// DELETE /api/admin/notifications/:id - Delete a notification
+router.delete('/:id', async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id)) return res.status(400).json({ error: 'Invalid notification ID.' });
+
+    const pool = await getPool();
+    await pool.request()
+      .input('id', sql.Int, id)
+      .query(`DELETE FROM AdminNotifications WHERE id = @id`);
+
+    emitAdminNotificationSync('admin:notification:deleted', { id });
+    res.json({ message: 'Notification deleted.', id });
+  } catch (err) {
+    console.error('Delete notification error:', err);
+    res.status(500).json({ error: 'Failed to delete notification.' });
+  }
+});
+
+module.exports = router;
+
