@@ -158,15 +158,112 @@ async function recordNotificationLog({ orderId, eventKey, recipientEmail, status
   }
 }
 
+async function sendViaBrevoApi({ fromName, fromEmail, replyTo, to, subject, html, text, attachments = [] }) {
+  const payload = {
+    sender: { name: fromName, email: fromEmail },
+    to: [{ email: to }],
+    subject,
+    htmlContent: html,
+    textContent: text
+  };
+  if (replyTo) payload.replyTo = { email: replyTo };
+  if (attachments.length > 0) {
+    payload.attachment = attachments.map((a) => ({
+      name: a.filename,
+      content: Buffer.isBuffer(a.content) ? a.content.toString('base64') : Buffer.from(a.content).toString('base64')
+    }));
+  }
+
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      'api-key': process.env.BREVO_API_KEY,
+      'Content-Type': 'application/json',
+      Accept: 'application/json'
+    },
+    body: JSON.stringify(payload)
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.message || `Brevo API HTTP ${res.status}`);
+  }
+  return { success: true, messageId: data.messageId || 'brevo-' + Date.now(), provider: 'brevo-http' };
+}
+
+async function sendViaResendApi({ fromAddr, replyTo, to, subject, html, text, attachments = [] }) {
+  const payload = {
+    from: fromAddr,
+    to: [to],
+    subject,
+    html,
+    text
+  };
+  if (replyTo) payload.reply_to = replyTo;
+  if (attachments.length > 0) {
+    payload.attachments = attachments.map((a) => ({
+      filename: a.filename,
+      content: Buffer.isBuffer(a.content) ? a.content.toString('base64') : Buffer.from(a.content).toString('base64')
+    }));
+  }
+
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(payload)
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.message || `Resend API HTTP ${res.status}`);
+  }
+  return { success: true, messageId: data.id || 'resend-' + Date.now(), provider: 'resend-http' };
+}
+
 async function sendEmail({ to, subject, html, text, attachments = [] }) {
   if (!to || !String(to).includes('@')) {
     return { success: false, error: 'Invalid or missing recipient email address.' };
   }
   try {
+    const senderEmail = process.env.SMTP_USER || process.env.STORE_SUPPORT_EMAIL || 'Lughmaniperfumes@gmail.com';
+    const fromAddr = process.env.SMTP_FROM || process.env.EMAIL_FROM || `Lughmani Perfume <${senderEmail}>`;
+    const replyTo = senderEmail;
+
+    // 1. HTTPS API Providers (Required on Render Free Tier where outbound SMTP ports 25/465/587 are blocked)
+    if (process.env.BREVO_API_KEY) {
+      const result = await sendViaBrevoApi({
+        fromName: 'Lughmani Perfume',
+        fromEmail: senderEmail,
+        replyTo,
+        to,
+        subject,
+        html,
+        text,
+        attachments
+      });
+      console.log(`✅ Email delivered via Brevo HTTPS API -> ${to} | Subject: "${subject}" | ID: ${result.messageId}`);
+      return { ...result, previewUrl: null };
+    }
+
+    if (process.env.RESEND_API_KEY) {
+      const result = await sendViaResendApi({
+        fromAddr: process.env.RESEND_FROM || fromAddr,
+        replyTo,
+        to,
+        subject,
+        html,
+        text,
+        attachments
+      });
+      console.log(`✅ Email delivered via Resend HTTPS API -> ${to} | Subject: "${subject}" | ID: ${result.messageId}`);
+      return { ...result, previewUrl: null };
+    }
+
+    // 2. Fallback: SMTP (Works locally & on paid servers with open SMTP ports)
     const mailer = await getEmailTransporter();
-    const fromAddr = process.env.SMTP_FROM || process.env.EMAIL_FROM || (process.env.SMTP_USER ? `Lughmani Perfume <${process.env.SMTP_USER}>` : 'Lughmani Perfume <orders@lughmaniperfumes.com>');
-    // Keep Reply-To strictly aligned with the authenticated sender address to avoid Gmail spoofing/spam flags
-    const replyTo = process.env.SMTP_USER || undefined;
     const info = await mailer.sendMail({
       from: fromAddr,
       replyTo,
