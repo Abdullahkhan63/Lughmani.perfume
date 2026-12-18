@@ -240,12 +240,7 @@ export default function Contact() {
         </div>
 
         {/* Main Grid: Form + Social Media Channels */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(300px, 1.2fr) minmax(280px, 0.8fr)',
-          gap: '36px',
-          alignItems: 'start'
-        }}>
+        <div className="contact-main-grid">
           
           {/* Contact Form */}
           <div style={{
@@ -288,7 +283,7 @@ export default function Contact() {
             )}
 
             <form onSubmit={handleSubmit}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+              <div className="responsive-form-2col">
                 <div className="form-group" style={{ marginBottom: 0 }}>
                   <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '6px' }}>Your Name *</label>
                   <input
@@ -326,7 +321,7 @@ export default function Contact() {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+              <div className="responsive-form-2col">
                 <div className="form-group" style={{ marginBottom: 0 }}>
                   <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '6px' }}>Phone Number</label>
                   <input

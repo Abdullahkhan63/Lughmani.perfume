@@ -1615,3 +1615,212 @@
   color: var(--text-secondary);
   margin-top: 2px;
 }
+
+
+/* ============================================================================
+   COMPREHENSIVE ADMIN PANEL MOBILE & TABLET RESPONSIVENESS (320px — 1440px+)
+   Preserves 100% of existing Desktop Admin layout & styling
+   ============================================================================ */
+.admin-root,
+.admin-layout,
+.admin-main {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.admin-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Highcharts / Analytics Responsive Container */
+.admin-card .highcharts-container,
+.admin-card .highcharts-root {
+  max-width: 100% !important;
+}
+
+/* ─── TABLET & MOBILE SIDEBAR DRAWER (<= 1024px) ─── */
+@media (max-width: 1024px) {
+  .admin-sidebar {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 200;
+    transform: translateX(-100%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    width: min(82vw, 270px) !important;
+    box-shadow: 12px 0 36px rgba(0, 0, 0, 0.3);
+  }
+
+  .admin-sidebar.open {
+    transform: translateX(0);
+  }
+
+  .admin-main {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+
+  .admin-settings-2col,
+  .admin-grid-2 {
+    grid-template-columns: 1fr !important;
+    gap: 18px !important;
+  }
+
+  .admin-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+}
+
+/* ─── LARGE MOBILE (<= 767px) ─── */
+@media (max-width: 767px) {
+  .admin-topbar {
+    padding: 12px 14px !important;
+    gap: 8px !important;
+    flex-wrap: wrap;
+  }
+
+  .admin-topbar-title {
+    font-size: 1.15rem !important;
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .admin-topbar-actions {
+    gap: 6px !important;
+    flex-wrap: wrap;
+  }
+
+  .admin-page {
+    padding: 16px 12px 48px !important;
+  }
+
+  .admin-card {
+    padding: 16px 14px !important;
+  }
+
+  .admin-form-row,
+  .admin-form-row-2,
+  .admin-form-row-3 {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .admin-filters {
+    flex-direction: column;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  .admin-filters .admin-search,
+  .admin-filters .admin-select,
+  .admin-filters .admin-input,
+  .admin-filters .admin-btn {
+    width: 100% !important;
+    flex: none !important;
+    margin-left: 0 !important;
+  }
+
+  /* Settings Tab Bar scrolls/wraps smoothly */
+  .admin-settings-tabs {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px;
+    padding-bottom: 6px;
+  }
+
+  .admin-settings-tabs button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* Modals fit any mobile viewport cleanly */
+  .admin-modal-overlay {
+    padding: 10px !important;
+    align-items: flex-start !important;
+    overflow-y: auto;
+  }
+
+  .admin-modal,
+  .admin-modal-lg {
+    width: calc(100vw - 20px) !important;
+    max-width: 100% !important;
+    margin: 10px auto !important;
+    max-height: 92vh;
+  }
+
+  .admin-modal-header {
+    padding: 14px 16px !important;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .admin-modal-body {
+    padding: 16px 14px !important;
+  }
+
+  /* Floating New Order Popup Toast on Mobile */
+  .admin-order-toast {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: 12px !important;
+    top: auto !important;
+    width: auto !important;
+    max-width: none !important;
+    flex-direction: column;
+    align-items: stretch !important;
+    gap: 10px;
+  }
+
+  .admin-order-toast-actions {
+    justify-content: flex-end;
+  }
+
+  /* Prevent iOS zoom on admin form fields */
+  .admin-input,
+  .admin-select,
+  .admin-textarea {
+    font-size: 16px !important;
+  }
+
+  /* Touch-friendly buttons */
+  .admin-btn {
+    min-height: 40px;
+  }
+}
+
+/* ─── SMALL & STANDARD MOBILE (320px – 520px) ─── */
+@media (max-width: 520px) {
+  .admin-notif-dropdown {
+    position: fixed !important;
+    top: 64px !important;
+    left: 10px !important;
+    right: 10px !important;
+    width: auto !important;
+    max-width: none !important;
+    z-index: 300;
+  }
+
+  .admin-stats-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .admin-login-card {
+    width: calc(100vw - 24px) !important;
+    padding: 24px 18px !important;
+  }
+}

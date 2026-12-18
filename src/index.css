@@ -5774,3 +5774,410 @@ body,
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ============================================================================
+   COMPREHENSIVE MOBILE & TABLET RESPONSIVENESS (320px — 1440px+)
+   Preserves 100% of existing Desktop design, colors, fonts & animations
+   ============================================================================ */
+html,
+body,
+#root,
+.app-container {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+/* Contact & Form Reusable Responsive Grids */
+.contact-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 36px;
+  align-items: start;
+}
+
+.responsive-form-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+/* Mobile Hamburger Trigger (hidden on desktop) */
+.gucci-mobile-menu-btn {
+  display: none !important;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+}
+
+/* Slide-out Mobile Navigation Drawer */
+.lp-mobile-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(15, 13, 11, 0.62);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: flex-start;
+  animation: lpFadeIn 0.2s ease;
+}
+
+.lp-mobile-drawer {
+  width: min(86vw, 330px);
+  height: 100%;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 12px 0 40px rgba(0, 0, 0, 0.25);
+  overflow-y: auto;
+}
+
+.lp-mobile-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.lp-mobile-drawer-brand {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--text-primary);
+}
+
+.lp-mobile-drawer-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lp-mobile-drawer-links {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px;
+  gap: 2px;
+  flex: 1;
+}
+
+.lp-mobile-drawer-links > a,
+.lp-mobile-drawer-accordion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 12px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  cursor: pointer;
+}
+
+.lp-mobile-drawer-links > a.active {
+  color: var(--gold-primary);
+  font-weight: 600;
+}
+
+.lp-mobile-drawer-sublinks {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0 8px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.lp-mobile-drawer-sublinks a {
+  padding: 9px 10px;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.lp-mobile-drawer-footer {
+  padding: 16px 20px 24px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.lp-mobile-drawer-theme {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@keyframes lpFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ─── TABLET & SMALL LAPTOP (768px – 1024px) ─── */
+@media (max-width: 1024px) {
+  .container {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .gucci-nav {
+    padding: 0 20px;
+  }
+
+  .rosin-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 28px !important;
+  }
+
+  .checkout-grid {
+    grid-template-columns: 1fr !important;
+    gap: 28px !important;
+  }
+
+  .contact-main-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+/* ─── MOBILE NAVIGATION SWITCH (<= 960px) ─── */
+@media (max-width: 960px) {
+  .gucci-mobile-menu-btn {
+    display: inline-flex !important;
+  }
+
+  .gucci-nav-left,
+  .gucci-nav-link-desktop {
+    display: none !important;
+  }
+
+  .gucci-nav {
+    display: grid !important;
+    grid-template-columns: 44px 1fr auto !important;
+    align-items: center;
+    padding: 0 14px !important;
+    gap: 8px;
+  }
+
+  .gucci-brand {
+    text-align: center;
+    font-size: clamp(0.95rem, 4vw, 1.3rem) !important;
+    letter-spacing: 0.14em !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .gucci-nav-right {
+    display: flex !important;
+    align-items: center;
+    gap: 6px !important;
+  }
+
+  .gucci-announcement-bar {
+    font-size: 0.64rem !important;
+    padding: 6px 10px !important;
+    line-height: 1.4;
+    white-space: normal !important;
+    text-align: center;
+  }
+}
+
+/* ─── LARGE MOBILE (481px – 767px) ─── */
+@media (max-width: 767px) {
+  .container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  /* Hero section mobile tuning */
+  .rosin-hero-slider,
+  .gucci-hero {
+    min-height: 76vh !important;
+  }
+
+  .rosin-hero-title,
+  .gucci-hero-title {
+    font-size: clamp(2rem, 8.5vw, 2.85rem) !important;
+    line-height: 1.12 !important;
+  }
+
+  .rosin-hero-actions,
+  .gucci-hero-actions {
+    flex-direction: column !important;
+    width: 100%;
+    max-width: 300px;
+    margin-left: auto;
+    margin-right: auto;
+    gap: 10px !important;
+  }
+
+  .rosin-hero-actions a,
+  .rosin-hero-actions button,
+  .gucci-hero-actions a,
+  .gucci-hero-actions button {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+
+  /* Product Grids — clean 2-column on standard & large mobile */
+  .products-grid,
+  .rosin-products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+
+  /* Catalog Sidebar Filter */
+  .rosin-catalog-layout {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+  }
+
+  /* Product Detail Page */
+  .pdp-page {
+    padding-top: calc(var(--nav-height) + 24px) !important;
+    padding-bottom: 56px !important;
+  }
+
+  .pdp-title {
+    font-size: 1.75rem !important;
+  }
+
+  .pdp-btn-add,
+  .pdp-btn-buy,
+  .pdp-qty-stepper {
+    min-height: 46px;
+  }
+
+  /* Cart Drawer fits any mobile width */
+  .cart-drawer,
+  .off-canvas-cart {
+    width: min(100vw, 400px) !important;
+    max-width: 100vw !important;
+  }
+
+  /* Forms prevent iOS auto-zoom & stack 2-col inputs */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  .responsive-form-2col {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  /* Footer stacks cleanly */
+  .rosin-footer-grid {
+    grid-template-columns: 1fr !important;
+    gap: 24px !important;
+  }
+
+  .rosin-footer-nl-form {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .rosin-footer-nl-form input,
+  .rosin-footer-nl-form button {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .rosin-footer-bottom-inner {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+  }
+
+  /* Order Tracking mobile adjustments */
+  .track-page {
+    padding-top: calc(var(--nav-height) + 28px);
+    padding-bottom: 64px;
+  }
+
+  .track-result-card,
+  .track-search-card {
+    padding: 18px 16px;
+  }
+
+  .track-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .track-tab-btn {
+    padding: 10px 12px;
+    font-size: 0.72rem;
+  }
+}
+
+/* ─── SMALL & STANDARD MOBILE (320px – 480px) ─── */
+@media (max-width: 480px) {
+  .container {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .gucci-brand {
+    font-size: 0.92rem !important;
+    letter-spacing: 0.1em !important;
+  }
+
+  .products-grid,
+  .rosin-products-grid {
+    gap: 10px !important;
+  }
+
+  .product-card-info,
+  .rosin-card-body {
+    padding: 10px 8px !important;
+  }
+
+  .product-card-name,
+  .rosin-card-title {
+    font-size: 0.92rem !important;
+  }
+
+  .checkout-section {
+    padding: 20px 14px !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .products-grid,
+  .rosin-products-grid {
+    grid-template-columns: 1fr !important;
+  }
+}

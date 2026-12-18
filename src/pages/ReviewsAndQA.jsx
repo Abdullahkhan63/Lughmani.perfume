@@ -795,7 +795,7 @@ export default function ReviewsAndQA() {
               )}
 
               <form onSubmit={handleFeedbackSubmit}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                <div className="responsive-form-2col">
                   <div>
                     <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '6px' }}>Your Name *</label>
                     <input

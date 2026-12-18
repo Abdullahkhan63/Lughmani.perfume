@@ -687,7 +687,7 @@ export default function AdminLayout({ children, title }) {
       </div>
 
       <style>{`
-        @media (max-width: 768px) {
+        @media (max-width: 1024px) {
           #sidebar-toggle { display: flex !important; }
         }
       `}</style>
