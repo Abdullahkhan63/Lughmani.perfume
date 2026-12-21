@@ -19,8 +19,13 @@ async function runNeonMigrations(pgPool) {
         email VARCHAR(150) NOT NULL UNIQUE,
         password VARCHAR(255) NOT NULL,
         role VARCHAR(50) DEFAULT 'admin',
+        status VARCHAR(30) DEFAULT 'approved',
+        approval_token VARCHAR(120),
         created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
       );
+      ALTER TABLE Admins ADD COLUMN IF NOT EXISTS status VARCHAR(30) DEFAULT 'approved';
+      ALTER TABLE Admins ADD COLUMN IF NOT EXISTS approval_token VARCHAR(120);
+      UPDATE Admins SET status = 'approved' WHERE status IS NULL;
     `);
     console.log('  ✅ Neon: Admins table ready');
 

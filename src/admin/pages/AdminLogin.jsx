@@ -11,6 +11,7 @@ export default function AdminLogin() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
+  const [infoMessage, setInfoMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const { adminLogin } = useAdminAuth();
@@ -19,6 +20,7 @@ export default function AdminLogin() {
   const switchMode = (nextMode) => {
     setMode(nextMode);
     setError('');
+    setInfoMessage('');
     setPassword('');
     setConfirmPassword('');
   };
@@ -45,11 +47,20 @@ export default function AdminLogin() {
     }
 
     setLoading(true);
+    setInfoMessage('');
     try {
       const data =
         mode === 'signup'
           ? await adminApi.signup(cleanId, name.trim() || cleanId, password)
           : await adminApi.login(cleanId, password);
+
+      if (data.pendingApproval) {
+        setInfoMessage(data.message || 'Approval request sent to ahtishamlughmani81@gmail.com. Once approved, you can sign in.');
+        setPassword('');
+        setConfirmPassword('');
+        setMode('login');
+        return;
+      }
 
       adminLogin(data.admin, data.token);
       navigate('/admin');
@@ -117,6 +128,12 @@ export default function AdminLogin() {
           </div>
 
           <form onSubmit={handleSubmit}>
+            {infoMessage && (
+              <div className="admin-alert admin-alert-success" style={{ lineHeight: 1.55 }}>
+                ✓ {infoMessage}
+              </div>
+            )}
+
             {error && (
               <div className="admin-alert admin-alert-error">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
@@ -208,9 +225,9 @@ export default function AdminLogin() {
               {loading ? (
                 <>
                   <span className="admin-spinner" style={{ width: '16px', height: '16px' }} />
-                  {mode === 'signup' ? 'Creating account...' : 'Signing in...'}
+                  {mode === 'signup' ? 'Sending approval request...' : 'Signing in...'}
                 </>
-              ) : mode === 'signup' ? 'Create Account & Sign In' : 'Sign In to Admin Panel'}
+              ) : mode === 'signup' ? 'Request Admin Access' : 'Sign In to Admin Panel'}
             </button>
           </form>
 
