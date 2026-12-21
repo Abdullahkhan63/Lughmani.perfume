@@ -25,6 +25,7 @@ router.get('/', async (req, res) => {
     query += ' ORDER BY p.created_at DESC';
 
     const result = await request.query(query);
+    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
     res.json(result.recordset);
   } catch (err) {
     console.error('Products error:', err);
@@ -45,6 +46,7 @@ router.get('/featured', async (req, res) => {
       WHERE p.featured = ${featuredValue}
       ORDER BY p.created_at DESC
     `);
+    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
     res.json(result.recordset);
   } catch (err) {
     console.error('Featured products error:', err);

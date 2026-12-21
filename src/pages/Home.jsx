@@ -5,11 +5,20 @@ import ProductCard from '../components/ProductCard';
 import { useCart } from '../context/CartContext';
 
 export default function Home() {
-  const [featuredProducts, setFeaturedProducts] = useState([]);
-  const [allProducts, setAllProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
+  const readCache = (key, fallback) => {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  };
+
+  const [featuredProducts, setFeaturedProducts] = useState(() => readCache('lp_cache_featured_v1', []));
+  const [allProducts, setAllProducts] = useState(() => readCache('lp_cache_products_v1', []));
+  const [categories, setCategories] = useState(() => readCache('lp_cache_categories_v1', []));
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => readCache('lp_cache_featured_v1', []).length === 0 && readCache('lp_cache_products_v1', []).length === 0);
   const [deliverySettings, setDeliverySettings] = useState(null);
 
   // Olfactory Architecture Layers State (Admin CRUD)
@@ -99,7 +108,10 @@ export default function Home() {
     fetch('/api/products/featured')
       .then(res => res.json())
       .then(data => {
-        setFeaturedProducts(Array.isArray(data) ? data : []);
+        if (Array.isArray(data)) {
+          setFeaturedProducts(data);
+          try { localStorage.setItem('lp_cache_featured_v1', JSON.stringify(data)); } catch {}
+        }
         setLoading(false);
       })
       .catch(() => setLoading(false));
@@ -109,14 +121,21 @@ export default function Home() {
       .then(data => {
         if (Array.isArray(data)) {
           setAllProducts(data);
+          try { localStorage.setItem('lp_cache_products_v1', JSON.stringify(data)); } catch {}
           if (data.length > 0) setQuizMatchedProduct(data[0]);
+          setLoading(false);
         }
       })
       .catch(() => {});
 
     fetch('/api/categories')
       .then(res => res.json())
-      .then(data => setCategories(Array.isArray(data) ? data : []))
+      .then(data => {
+        if (Array.isArray(data)) {
+          setCategories(data);
+          try { localStorage.setItem('lp_cache_categories_v1', JSON.stringify(data)); } catch {}
+        }
+      })
       .catch(() => {});
 
     fetch('/api/settings/delivery')

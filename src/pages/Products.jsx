@@ -6,9 +6,19 @@ export default function Products() {
   const [searchParams, setSearchParams] = useSearchParams();
   const categoryId = searchParams.get('category') || '';
 
-  const [allProducts, setAllProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const readCache = (key) => {
+    try {
+      const raw = localStorage.getItem(key);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const [allProducts, setAllProducts] = useState(() => readCache('lp_cache_products_v1'));
+  const [categories, setCategories] = useState(() => readCache('lp_cache_categories_v1'));
+  const [loading, setLoading] = useState(() => readCache('lp_cache_products_v1').length === 0);
 
   // Filter States
   const [searchQuery, setSearchQuery] = useState('');
@@ -23,8 +33,14 @@ export default function Products() {
       fetch('/api/products').then(res => res.json())
     ])
       .then(([cats, prods]) => {
-        setCategories(Array.isArray(cats) ? cats : []);
-        setAllProducts(Array.isArray(prods) ? prods : []);
+        if (Array.isArray(cats)) {
+          setCategories(cats);
+          try { localStorage.setItem('lp_cache_categories_v1', JSON.stringify(cats)); } catch {}
+        }
+        if (Array.isArray(prods)) {
+          setAllProducts(prods);
+          try { localStorage.setItem('lp_cache_products_v1', JSON.stringify(prods)); } catch {}
+        }
         setLoading(false);
       })
       .catch(err => {

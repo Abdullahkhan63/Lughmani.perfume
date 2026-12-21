@@ -8,6 +8,7 @@ router.get('/', async (req, res) => {
   try {
     const pool = await getPool();
     const result = await pool.request().query('SELECT * FROM Categories ORDER BY id');
+    res.setHeader('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=600');
     res.json(result.recordset);
   } catch (err) {
     console.error('Categories error:', err);
