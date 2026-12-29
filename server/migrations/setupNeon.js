@@ -306,6 +306,18 @@ async function runNeonMigrations(pgPool) {
     `);
     console.log('  ✅ Neon: Settings table ready');
 
+    // 13. MediaFiles Table (Permanent binary image storage — survives Render restarts & redeploys)
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS MediaFiles (
+        id VARCHAR(80) PRIMARY KEY,
+        mime_type VARCHAR(100) NOT NULL,
+        data BYTEA NOT NULL,
+        size_bytes INT NOT NULL,
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+    console.log('  ✅ Neon: MediaFiles table ready');
+
     // 13. Seed Default Admin if empty
     const adminCheck = await client.query('SELECT COUNT(*) FROM Admins');
     if (parseInt(adminCheck.rows[0].count) === 0) {

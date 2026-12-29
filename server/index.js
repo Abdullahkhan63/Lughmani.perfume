@@ -14,6 +14,7 @@ const orderRoutes = require('./routes/orders');
 const contactRoutes = require('./routes/contact');
 const reviewRoutes = require('./routes/reviews');
 const settingsRoutes = require('./routes/settings');
+const mediaRoutes = require('./routes/media');
 
 // Admin routes
 const adminAuthRoutes = require('./routes/adminAuth');
@@ -50,6 +51,7 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/settings', settingsRoutes);
+app.use('/api/media', mediaRoutes);
 
 // Admin API Routes
 app.use('/api/admin/auth', adminAuthRoutes);

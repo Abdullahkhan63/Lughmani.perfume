@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const { isCloudinaryConfigured, uploadToCloudinary, deleteFromCloudinary } = require('../config/cloudinary');
+const { getPool } = require('../config/db');
 
 // Ensure local uploads directory exists as fallback (skip on read-only Vercel serverless FS)
 const UPLOADS_DIR = path.join(__dirname, '../../public/uploads/products');
@@ -61,11 +62,35 @@ async function processProductImage(req, res, next) {
       req.file.isCloudinary = true;
       next();
     } else {
-      // Fallback to local disk
       const ext = (path.extname(req.file.originalname) || '.jpg').toLowerCase();
-      const filename = `product-${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;
-      const filePath = path.join(UPLOADS_DIR, filename);
+      const filename = `img-${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;
 
+      // Permanent PostgreSQL storage when running on Neon (survives Render ephemeral disk wipes!)
+      const pool = await getPool();
+      if (pool && pool.isNeon && pool.rawPool) {
+        await pool.rawPool.query(
+          `CREATE TABLE IF NOT EXISTS MediaFiles (
+            id VARCHAR(80) PRIMARY KEY,
+            mime_type VARCHAR(100) NOT NULL,
+            data BYTEA NOT NULL,
+            size_bytes INT NOT NULL,
+            created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+          )`
+        );
+        await pool.rawPool.query(
+          `INSERT INTO MediaFiles (id, mime_type, data, size_bytes) VALUES ($1, $2, $3, $4)`,
+          [filename, req.file.mimetype || 'image/jpeg', req.file.buffer, req.file.buffer.length]
+        );
+
+        req.file.filename = filename;
+        req.file.path = `db-media:${filename}`;
+        req.file.url = `/api/media/${filename}`;
+        req.file.isCloudinary = false;
+        return next();
+      }
+
+      // Fallback to local disk (local SQL Server dev only)
+      const filePath = path.join(UPLOADS_DIR, filename);
       fs.writeFileSync(filePath, req.file.buffer);
 
       req.file.filename = filename;
@@ -96,6 +121,16 @@ async function deleteUploadedFile(pathOrUrlOrPublicId) {
 
     if (isCloudinary && isCloudinaryConfigured()) {
       await deleteFromCloudinary(pathOrUrlOrPublicId);
+      return;
+    }
+
+    // Neon PostgreSQL MediaFiles deletion
+    if (pathOrUrlOrPublicId.startsWith('db-media:') || pathOrUrlOrPublicId.startsWith('/api/media/')) {
+      const mediaId = pathOrUrlOrPublicId.replace(/^db-media:/, '').replace(/^\/api\/media\//, '');
+      const pool = await getPool();
+      if (pool && pool.isNeon && pool.rawPool && mediaId) {
+        await pool.rawPool.query('DELETE FROM MediaFiles WHERE id = $1', [mediaId]);
+      }
       return;
     }
 
