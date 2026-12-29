@@ -1824,3 +1824,118 @@
     padding: 24px 18px !important;
   }
 }
+
+
+/* ============================================================================
+   SUBTLE, FAST 60 FPS ADMIN PANEL ANIMATIONS (Non-Blocking & Accessible)
+   ============================================================================ */
+@keyframes adminFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes adminModalIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes adminDropIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes adminToastIn {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes adminBellRing {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(12deg); }
+  40% { transform: rotate(-10deg); }
+  60% { transform: rotate(6deg); }
+  80% { transform: rotate(-4deg); }
+}
+
+.admin-stat-card {
+  animation: adminFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.admin-stat-card:nth-child(1) { animation-delay: 0.02s; }
+.admin-stat-card:nth-child(2) { animation-delay: 0.07s; }
+.admin-stat-card:nth-child(3) { animation-delay: 0.12s; }
+.admin-stat-card:nth-child(4) { animation-delay: 0.17s; }
+.admin-stat-card:nth-child(5) { animation-delay: 0.22s; }
+.admin-stat-card:nth-child(6) { animation-delay: 0.27s; }
+
+.admin-card {
+  animation: adminFadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.admin-modal {
+  animation: adminModalIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.admin-notif-dropdown {
+  transform-origin: top right;
+  animation: adminDropIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.admin-notif-bell.has-unread svg,
+.admin-notif-bell.has-unread {
+  animation: adminBellRing 1.4s ease-in-out 1;
+}
+
+.admin-order-toast {
+  animation: adminToastIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.admin-table tbody tr {
+  transition: background-color 0.18s ease;
+}
+
+.admin-badge {
+  transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+}
+
+.admin-btn:active {
+  transform: scale(0.975);
+  transition: transform 0.1s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-stat-card,
+  .admin-card,
+  .admin-modal,
+  .admin-notif-dropdown,
+  .admin-notif-bell,
+  .admin-order-toast {
+    animation: none !important;
+    transition: none !important;
+  }
+}

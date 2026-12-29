@@ -5,7 +5,21 @@ import { useCart } from '../context/CartContext';
 export default function OffCanvasCart() {
   const { cartItems, cartOpen, setCartOpen, updateQuantity, removeFromCart, cartTotal } = useCart();
   const [deliverySettings, setDeliverySettings] = useState({ delivery_fee: 250, extra_item_delivery_fee: 100, free_delivery_threshold: 0 });
+  const [removingIds, setRemovingIds] = useState({});
   const navigate = useNavigate();
+
+  const handleAnimatedRemove = (id) => {
+    if (removingIds[id]) return;
+    setRemovingIds((prev) => ({ ...prev, [id]: true }));
+    setTimeout(() => {
+      removeFromCart(id);
+      setRemovingIds((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
+    }, 240);
+  };
 
   useEffect(() => {
     fetch('/api/settings/delivery')
@@ -48,10 +62,10 @@ export default function OffCanvasCart() {
             </div>
           ) : (
             cartItems.map(item => (
-              <div key={item.id} className="cart-item">
+              <div key={item.id} className={`cart-item ${removingIds[item.id] ? 'removing' : ''}`}>
                 <div className="cart-item-image">
                   {item.image_url ? (
-                    <img src={item.image_url} alt={item.product_name} />
+                    <img src={item.image_url} alt={item.product_name} loading="lazy" decoding="async" />
                   ) : (
                     <div className="placeholder-img">L</div>
                   )}
@@ -61,15 +75,15 @@ export default function OffCanvasCart() {
                   <div className="cart-item-variant">{item.variant_name}</div>
                   <div className="cart-item-bottom">
                     <div className="cart-item-qty">
-                      <button onClick={() => updateQuantity(item.id, item.quantity - 1)}>-</button>
+                      <button type="button" onClick={() => updateQuantity(item.id, item.quantity - 1)} aria-label="Decrease quantity">-</button>
                       <span>{item.quantity}</span>
-                      <button onClick={() => updateQuantity(item.id, item.quantity + 1)}>+</button>
+                      <button type="button" onClick={() => updateQuantity(item.id, item.quantity + 1)} aria-label="Increase quantity">+</button>
                     </div>
                     <div className="cart-item-price">
                       PKR {parseFloat(item.variant_price * item.quantity).toLocaleString()}
                     </div>
                   </div>
-                  <button className="cart-item-remove" onClick={() => removeFromCart(item.id)}>Remove</button>
+                  <button type="button" className="cart-item-remove" onClick={() => handleAnimatedRemove(item.id)}>Remove</button>
                 </div>
               </div>
             ))

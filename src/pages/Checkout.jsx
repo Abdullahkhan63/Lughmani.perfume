@@ -106,7 +106,7 @@ export default function Checkout() {
     return (
       <div className="checkout-page">
         <div className="container" style={{ maxWidth: '600px' }}>
-          <div className="checkout-section order-success">
+          <div className="checkout-section order-success lp-success-pop">
             <div className="order-success-icon">✨</div>
             <h2>Order Confirmed!</h2>
             <p>Thank you for choosing Lughmani Perfumes. Your luxury fragrance is being prepared for dispatch.</p>

@@ -55,6 +55,7 @@ export default function HeroSection() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const heroRef = useRef(null);
+  const touchStartX = useRef(null);
 
   // Fetch Admin-managed hero slides & buttons from backend
   useEffect(() => {
@@ -105,6 +106,22 @@ export default function HeroSection() {
 
   const handleMouseLeave = () => setTilt({ rx: 0, ry: 0 });
 
+  const handleTouchStart = (e) => {
+    touchStartX.current = e.touches?.[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e) => {
+    if (touchStartX.current === null || slides.length <= 1) return;
+    const endX = e.changedTouches?.[0]?.clientX;
+    if (typeof endX !== 'number') return;
+    const delta = endX - touchStartX.current;
+    if (Math.abs(delta) > 45) {
+      if (delta < 0) goNext();
+      else goPrev();
+    }
+    touchStartX.current = null;
+  };
+
   const activeSlide = slides[currentIndex] || slides[0];
 
   return (
@@ -113,6 +130,8 @@ export default function HeroSection() {
       className="hero rosin-hero hero-3d-stage"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
     >
       {/* Auto-Crossfading Background Slides (5s interval) */}
       <div className="rosin-slides-track">
@@ -141,13 +160,13 @@ export default function HeroSection() {
             transform: `perspective(1200px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateZ(40px)`
           }}
         >
-          <div className="gucci-hero-ornament" aria-hidden="true">
+          <div className="gucci-hero-ornament lp-hero-enter lp-hero-d1" aria-hidden="true">
             <span className="ornament-line" />
             <span className="ornament-diamond" />
             <span className="ornament-line" />
           </div>
 
-          <h1 className="gucci-hero-title">
+          <h1 className="gucci-hero-title lp-hero-enter lp-hero-d2">
             {activeSlide.title === 'LUGHMANI PERFUME' || !activeSlide.title ? (
               <>
                 LUGHMANI <span className="gold-word">PERFUME</span>
@@ -158,11 +177,11 @@ export default function HeroSection() {
           </h1>
 
           {activeSlide.subtitle && (
-            <p className="rosin-hero-caption">{activeSlide.subtitle}</p>
+            <p className="rosin-hero-caption lp-hero-enter lp-hero-d3">{activeSlide.subtitle}</p>
           )}
 
           {heroButtons.length > 0 && (
-            <div className="gucci-hero-actions">
+            <div className="gucci-hero-actions lp-hero-enter lp-hero-d4">
               {heroButtons.map((btn) => {
                 const cls = btn.style === 'glass' ? 'btn-gucci-glass' : 'btn-gucci-white';
                 const href = btn.link || '/products';

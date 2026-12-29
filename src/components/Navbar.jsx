@@ -27,6 +27,11 @@ export default function Navbar() {
   }, [location.pathname, location.search]);
 
   useEffect(() => {
+    document.body.style.overflow = mobileMenuOpen ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 40);
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -70,26 +75,17 @@ export default function Navbar() {
 
       {/* Main 3-Column Luxury Navigation */}
       <nav className="gucci-nav">
-        {/* Mobile Hamburger Button (shown <= 960px) */}
+        {/* Mobile Animated Morphing Hamburger Button (shown <= 960px) */}
         <button
           type="button"
-          className="gucci-icon-btn gucci-mobile-menu-btn"
+          className={`gucci-icon-btn gucci-mobile-menu-btn lp-hamburger ${mobileMenuOpen ? 'open' : ''}`}
           onClick={() => setMobileMenuOpen((prev) => !prev)}
           aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={mobileMenuOpen}
         >
-          {mobileMenuOpen ? (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          ) : (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="3" y1="18" x2="21" y2="18" />
-            </svg>
-          )}
+          <span className="lp-hamburger-bar" />
+          <span className="lp-hamburger-bar" />
+          <span className="lp-hamburger-bar" />
         </button>
 
         <div className="gucci-nav-left">
@@ -118,7 +114,7 @@ export default function Navbar() {
           <NavLink to="/about">Our Story</NavLink>
         </div>
 
-        <Link to="/" className="gucci-brand">
+        <Link to="/" className="gucci-brand lp-logo-entrance">
           {(storeInfo.storeName || 'LUGHMANI PERFUME').toUpperCase()}
         </Link>
 
@@ -152,70 +148,75 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {/* Mobile Slide-Out Navigation Drawer */}
-      {mobileMenuOpen && (
-        <div className="lp-mobile-drawer-overlay" onClick={() => setMobileMenuOpen(false)}>
-          <div className="lp-mobile-drawer" onClick={(e) => e.stopPropagation()}>
-            <div className="lp-mobile-drawer-header">
-              <span className="lp-mobile-drawer-brand">
-                {(storeInfo.storeName || 'LUGHMANI PERFUME').toUpperCase()}
-              </span>
-              <button
-                type="button"
-                className="lp-mobile-drawer-close"
-                onClick={() => setMobileMenuOpen(false)}
-                aria-label="Close navigation"
-              >
-                ✕
-              </button>
+      {/* Mobile Slide-Out Navigation Drawer (kept mounted for buttery open & close transitions) */}
+      <div
+        className={`lp-mobile-drawer-overlay ${mobileMenuOpen ? 'open' : ''}`}
+        onClick={() => setMobileMenuOpen(false)}
+        aria-hidden={!mobileMenuOpen}
+      >
+        <div
+          className={`lp-mobile-drawer ${mobileMenuOpen ? 'open' : ''}`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="lp-mobile-drawer-header">
+            <span className="lp-mobile-drawer-brand">
+              {(storeInfo.storeName || 'LUGHMANI PERFUME').toUpperCase()}
+            </span>
+            <button
+              type="button"
+              className="lp-mobile-drawer-close"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-label="Close navigation"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div className="lp-mobile-drawer-links">
+            <NavLink to="/" end onClick={() => setMobileMenuOpen(false)}>Home</NavLink>
+
+            <button
+              type="button"
+              className="lp-mobile-drawer-accordion"
+              onClick={() => setMobileCatOpen((p) => !p)}
+              aria-expanded={mobileCatOpen}
+            >
+              <span>Collections</span>
+              <span className={`lp-acc-chevron ${mobileCatOpen ? 'open' : ''}`}>▾</span>
+            </button>
+            <div className={`lp-mobile-drawer-sublinks-wrap ${mobileCatOpen ? 'open' : ''}`}>
+              <div className="lp-mobile-drawer-sublinks">
+                <Link to="/products" onClick={() => setMobileMenuOpen(false)}>All Fragrances</Link>
+                {categories.map((cat) => (
+                  <Link
+                    key={cat.id}
+                    to={`/products?category=${cat.id}`}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    {cat.name}
+                  </Link>
+                ))}
+              </div>
             </div>
 
-            <div className="lp-mobile-drawer-links">
-              <NavLink to="/" end onClick={() => setMobileMenuOpen(false)}>Home</NavLink>
+            <NavLink to="/about" onClick={() => setMobileMenuOpen(false)}>Our Story</NavLink>
+            <NavLink to="/track-order" onClick={() => setMobileMenuOpen(false)}>Track Order</NavLink>
+            <NavLink to="/my-orders" onClick={() => setMobileMenuOpen(false)}>My Orders</NavLink>
+            <NavLink to="/reviews" onClick={() => setMobileMenuOpen(false)}>Reviews</NavLink>
+            <NavLink to="/contact" onClick={() => setMobileMenuOpen(false)}>Contact</NavLink>
+          </div>
 
-              <button
-                type="button"
-                className="lp-mobile-drawer-accordion"
-                onClick={() => setMobileCatOpen((p) => !p)}
-                aria-expanded={mobileCatOpen}
-              >
-                <span>Collections</span>
-                <span>{mobileCatOpen ? '▴' : '▾'}</span>
-              </button>
-              {mobileCatOpen && (
-                <div className="lp-mobile-drawer-sublinks">
-                  <Link to="/products" onClick={() => setMobileMenuOpen(false)}>All Fragrances</Link>
-                  {categories.map((cat) => (
-                    <Link
-                      key={cat.id}
-                      to={`/products?category=${cat.id}`}
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      {cat.name}
-                    </Link>
-                  ))}
-                </div>
-              )}
-
-              <NavLink to="/about" onClick={() => setMobileMenuOpen(false)}>Our Story</NavLink>
-              <NavLink to="/track-order" onClick={() => setMobileMenuOpen(false)}>Track Order</NavLink>
-              <NavLink to="/my-orders" onClick={() => setMobileMenuOpen(false)}>My Orders</NavLink>
-              <NavLink to="/reviews" onClick={() => setMobileMenuOpen(false)}>Reviews</NavLink>
-              <NavLink to="/contact" onClick={() => setMobileMenuOpen(false)}>Contact</NavLink>
-            </div>
-
-            <div className="lp-mobile-drawer-footer">
-              <button
-                type="button"
-                className="lp-mobile-drawer-theme"
-                onClick={toggleTheme}
-              >
-                {isDark ? '☀️ Switch to Day Mode' : '🌙 Switch to Night Mode'}
-              </button>
-            </div>
+          <div className="lp-mobile-drawer-footer">
+            <button
+              type="button"
+              className="lp-mobile-drawer-theme"
+              onClick={toggleTheme}
+            >
+              {isDark ? '☀️ Switch to Day Mode' : '🌙 Switch to Night Mode'}
+            </button>
           </div>
         </div>
-      )}
+      </div>
     </header>
   );
 }

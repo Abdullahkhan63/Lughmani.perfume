@@ -5819,16 +5819,26 @@ canvas {
   height: 40px;
 }
 
-/* Slide-out Mobile Navigation Drawer */
+/* Slide-out Mobile Navigation Drawer (Buttery Open & Close Transitions) */
 .lp-mobile-drawer-overlay {
   position: fixed;
   inset: 0;
   z-index: 1200;
-  background: rgba(15, 13, 11, 0.62);
+  background: rgba(15, 13, 11, 0.58);
   backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   display: flex;
   justify-content: flex-start;
-  animation: lpFadeIn 0.2s ease;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.3s ease;
+}
+
+.lp-mobile-drawer-overlay.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .lp-mobile-drawer {
@@ -5841,6 +5851,94 @@ canvas {
   flex-direction: column;
   box-shadow: 12px 0 40px rgba(0, 0, 0, 0.25);
   overflow-y: auto;
+  transform: translate3d(-100%, 0, 0);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.lp-mobile-drawer.open {
+  transform: translate3d(0, 0, 0);
+}
+
+/* Smooth Mobile Drawer Collections Accordion */
+.lp-acc-chevron {
+  display: inline-block;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lp-acc-chevron.open {
+  transform: rotate(180deg);
+}
+
+.lp-mobile-drawer-sublinks-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lp-mobile-drawer-sublinks-wrap.open {
+  grid-template-rows: 1fr;
+}
+
+.lp-mobile-drawer-sublinks-wrap > .lp-mobile-drawer-sublinks {
+  overflow: hidden;
+  padding: 0 0 0 18px;
+  border-bottom: none;
+}
+
+.lp-mobile-drawer-sublinks-wrap.open > .lp-mobile-drawer-sublinks {
+  padding: 4px 0 8px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* Animated 3-Line Morphing Hamburger Icon */
+.lp-hamburger {
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+}
+
+.lp-hamburger-bar {
+  display: block;
+  width: 20px;
+  height: 1.6px;
+  background: currentColor;
+  border-radius: 2px;
+  transform-origin: center;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.lp-hamburger.open .lp-hamburger-bar:nth-child(1) {
+  transform: translateY(6.6px) rotate(45deg);
+}
+
+.lp-hamburger.open .lp-hamburger-bar:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+.lp-hamburger.open .lp-hamburger-bar:nth-child(3) {
+  transform: translateY(-6.6px) rotate(-45deg);
+}
+
+/* Subtle Brand Logo Entrance */
+.lp-logo-entrance {
+  animation: lpLogoReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes lpLogoReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 .lp-mobile-drawer-header {
@@ -6196,26 +6294,137 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* GPU-accelerated scroll reveal for mobile & desktop */
-.lp-reveal {
+/* GPU-accelerated Directional Scroll-Reveal Animations (60 FPS) */
+.lp-reveal,
+.lp-reveal-left,
+.lp-reveal-right,
+.lp-reveal-zoom {
   opacity: 0;
-  transform: translate3d(0, 26px, 0) scale(0.985);
   transition:
-    opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1) var(--lp-reveal-delay, 0ms),
-    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1) var(--lp-reveal-delay, 0ms);
+    opacity 0.64s cubic-bezier(0.22, 1, 0.36, 1) var(--lp-reveal-delay, 0ms),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--lp-reveal-delay, 0ms);
   will-change: opacity, transform;
 }
 
-.lp-reveal.lp-revealed {
+.lp-reveal {
+  transform: translate3d(0, 24px, 0) scale(0.988);
+}
+
+.lp-reveal-left {
+  transform: translate3d(-24px, 0, 0);
+}
+
+.lp-reveal-right {
+  transform: translate3d(24px, 0, 0);
+}
+
+.lp-reveal-zoom {
+  transform: scale(0.96);
+}
+
+.lp-reveal.lp-revealed,
+.lp-reveal-left.lp-revealed,
+.lp-reveal-right.lp-revealed,
+.lp-reveal-zoom.lp-revealed {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
   will-change: auto;
 }
 
+/* On narrow mobile screens, convert horizontal reveals to gentle vertical reveals to guarantee zero horizontal overflow */
+@media (max-width: 768px) {
+  .lp-reveal-left,
+  .lp-reveal-right {
+    transform: translate3d(0, 20px, 0);
+  }
+}
+
+/* Hero Ken Burns Subtle Slow Zoom & Staggered Text Entrance */
+.rosin-slide-bg.active img {
+  animation: lpKenBurns 6.5s ease-out forwards;
+}
+
+@keyframes lpKenBurns {
+  from {
+    transform: scale(1.0);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+.lp-hero-enter {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  animation: lpHeroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.lp-hero-d1 { animation-delay: 0.06s; }
+.lp-hero-d2 { animation-delay: 0.16s; }
+.lp-hero-d3 { animation-delay: 0.28s; }
+.lp-hero-d4 { animation-delay: 0.38s; }
+
+@keyframes lpHeroFadeUp {
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Animated Cart Item Removal & Order Confirmation Entrance */
+.cart-item {
+  transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.24s ease;
+}
+
+.cart-item.removing {
+  opacity: 0;
+  transform: translate3d(32px, 0, 0);
+  pointer-events: none;
+}
+
+.lp-success-pop {
+  animation: lpSuccessPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes lpSuccessPop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Tactile Touch Feedback on Luxury Buttons (60 FPS transform-only) */
+.btn-gold:active,
+.btn-gucci-white:active,
+.btn-gucci-glass:active,
+.gucci-quick-add:active,
+.pdp-btn-add:active,
+.pdp-btn-buy:active {
+  transform: scale(0.975);
+  transition: transform 0.12s ease;
+}
+
+.gucci-quick-add.added {
+  background: #1F5C3F !important;
+  color: #FBF9F7 !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .lp-reveal {
+  .lp-reveal,
+  .lp-reveal-left,
+  .lp-reveal-right,
+  .lp-reveal-zoom,
+  .lp-hero-enter,
+  .lp-logo-entrance,
+  .lp-success-pop,
+  .rosin-slide-bg.active img {
     opacity: 1 !important;
     transform: none !important;
+    animation: none !important;
     transition: none !important;
   }
 }
@@ -6356,22 +6565,6 @@ button {
   .checkout-page,
   .products-page {
     padding-top: calc(var(--nav-height) + 24px) !important;
-  }
-
-  /* Smooth slide animation for Mobile Drawer */
-  .lp-mobile-drawer {
-    animation: lpSlideInLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-}
-
-@keyframes lpSlideInLeft {
-  from {
-    transform: translateX(-100%);
-    opacity: 0.8;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
   }
 }
 

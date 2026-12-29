@@ -21,6 +21,7 @@ export default function ProductCard({ product }) {
 
   const handleQuickAdd = (e) => {
     e.stopPropagation();
+    if (quickAdded) return;
     addToCart(product.id, null, 1, {
       product_name: product.name,
       image_url: product.image_url,
@@ -28,7 +29,7 @@ export default function ProductCard({ product }) {
       variant_price: product.price
     });
     setQuickAdded(true);
-    setTimeout(() => setQuickAdded(false), 2000);
+    setTimeout(() => setQuickAdded(false), 1800);
   };
 
   return (
@@ -51,6 +52,7 @@ export default function ProductCard({ product }) {
           <img
             src={product.image_url}
             alt={product.name}
+            loading="lazy"
             decoding="async"
             className="hd-zoom-img"
             style={{

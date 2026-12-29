@@ -1,22 +1,26 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
-const REVEAL_SELECTOR = [
-  '.product-card',
-  '.gucci-section-header',
-  '.rosin-olfactory-card',
-  '.rosin-banner-card',
-  '.rosin-scent-finder',
-  '.rosin-promise-card',
-  '.pdp-image-stage',
-  '.pdp-info-col',
-  '.pdp-acc-item',
-  '.track-result-card',
-  '.my-order-card',
-  '.checkout-section',
-  '.contact-main-grid > div',
-  '.rosin-footer-col'
-].join(', ');
+const REVEAL_RULES = [
+  { selector: '.pdp-media-col, .contact-main-grid > div:first-child, .checkout-form-container', cls: 'lp-reveal-left' },
+  { selector: '.pdp-info-col, .contact-main-grid > div:last-child, .checkout-summary', cls: 'lp-reveal-right' },
+  { selector: '.rosin-banner-card, .pdp-image-stage', cls: 'lp-reveal-zoom' },
+  {
+    selector: [
+      '.product-card',
+      '.gucci-section-header',
+      '.rosin-olfactory-card',
+      '.rosin-scent-finder',
+      '.rosin-promise-card',
+      '.pdp-acc-item',
+      '.track-result-card',
+      '.my-order-card',
+      '.checkout-section',
+      '.rosin-footer-col'
+    ].join(', '),
+    cls: 'lp-reveal'
+  }
+];
 
 /**
  * Haute-Parfumerie UI Polish & Smooth Scroll-Reveal Engine:
@@ -81,23 +85,25 @@ export default function LuxuryPolish() {
     );
 
     const registerElements = () => {
-      const nodes = document.querySelectorAll(REVEAL_SELECTOR);
-      nodes.forEach((el, idx) => {
-        if (el.dataset.lpRevealBound === '1') return;
-        el.dataset.lpRevealBound = '1';
-        el.classList.add('lp-reveal');
+      REVEAL_RULES.forEach(({ selector, cls }) => {
+        const nodes = document.querySelectorAll(selector);
+        nodes.forEach((el, idx) => {
+          if (el.dataset.lpRevealBound === '1') return;
+          el.dataset.lpRevealBound = '1';
+          el.classList.add(cls);
 
-        // Stagger sibling cards gently (0ms, 70ms, 140ms, 210ms)
-        const stagger = (idx % 4) * 70;
-        el.style.setProperty('--lp-reveal-delay', `${stagger}ms`);
+          // Gentle stagger for sibling cards & sections (0ms, 65ms, 130ms, 195ms)
+          const stagger = cls === 'lp-reveal' ? (idx % 4) * 65 : 0;
+          el.style.setProperty('--lp-reveal-delay', `${stagger}ms`);
 
-        // Immediately reveal items already visible in viewport
-        const rect = el.getBoundingClientRect();
-        if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
-          requestAnimationFrame(() => el.classList.add('lp-revealed'));
-        } else {
-          observer.observe(el);
-        }
+          // Immediately reveal items already visible in viewport
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
+            requestAnimationFrame(() => el.classList.add('lp-revealed'));
+          } else {
+            observer.observe(el);
+          }
+        });
       });
     };
 
