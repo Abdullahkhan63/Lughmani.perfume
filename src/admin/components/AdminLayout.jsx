@@ -9,7 +9,10 @@ import {
   playNotificationSound,
   unlockAudioPlayback,
   showDesktopNotification,
-  requestDesktopPermission
+  requestDesktopPermission,
+  isPushSupported,
+  getCurrentPushSubscription,
+  enableMobilePushNotifications
 } from '../utils/notificationSound';
 
 const SETTINGS_SUBITEMS = [
@@ -96,6 +99,66 @@ export default function AdminLayout({ children, title }) {
   const [showAllModal, setShowAllModal] = useState(false);
   const [socketConnected, setSocketConnected] = useState(false);
   const [audioBlocked, setAudioBlocked] = useState(false);
+  const [pushSubscribed, setPushSubscribed] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushStatusMsg, setPushStatusMsg] = useState('');
+
+  // Auto-check existing mobile push subscription (and keep server synced if permission already granted)
+  useEffect(() => {
+    if (!isPushSupported()) return;
+    getCurrentPushSubscription().then((sub) => {
+      if (sub) {
+        setPushSubscribed(true);
+        adminApi.subscribePush(sub.toJSON()).catch(() => {});
+      } else if (Notification.permission === 'granted') {
+        enableMobilePushNotifications(adminApi)
+          .then(() => setPushSubscribed(true))
+          .catch(() => {});
+      }
+    });
+
+    const onSwMsg = (event) => {
+      if (event.data?.type === 'LUGHMANI_PUSH_RECEIVED') {
+        playNotificationSound('new_order', getNotificationPrefs());
+        fetchNotifications();
+      }
+    };
+    navigator.serviceWorker?.addEventListener('message', onSwMsg);
+    return () => navigator.serviceWorker?.removeEventListener('message', onSwMsg);
+  }, []);
+
+  const handleEnableMobilePush = async () => {
+    setPushBusy(true);
+    setPushStatusMsg('');
+    try {
+      await enableMobilePushNotifications(adminApi);
+      setPushSubscribed(true);
+      setAudioBlocked(false);
+      await playNotificationSound('new_order', getNotificationPrefs());
+      setPushStatusMsg('✓ Mobile lock-screen alerts enabled!');
+      setTimeout(() => setPushStatusMsg(''), 4000);
+    } catch (err) {
+      setPushStatusMsg(err.message || 'Could not enable mobile alerts.');
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
+  const handleTestMobilePush = async () => {
+    setPushBusy(true);
+    setPushStatusMsg('');
+    try {
+      await unlockAudioPlayback();
+      const res = await adminApi.sendTestPush();
+      await playNotificationSound('new_order', getNotificationPrefs());
+      setPushStatusMsg(res.message || '✓ Test alert sent to your phone!');
+      setTimeout(() => setPushStatusMsg(''), 4000);
+    } catch (err) {
+      setPushStatusMsg(err.message || 'Failed to send test alert.');
+    } finally {
+      setPushBusy(false);
+    }
+  };
 
   const playedNotifIdsRef = useRef(new Set());
   const seenNotifIdsRef = useRef(new Set());
@@ -482,6 +545,52 @@ export default function AdminLayout({ children, title }) {
                         )}
                       </div>
                     </div>
+
+                    {/* Mobile Lock-Screen Push Notification Controls */}
+                    {isPushSupported() && (
+                      <div
+                        style={{
+                          padding: '10px 14px',
+                          borderBottom: '1px solid var(--admin-border)',
+                          background: 'rgba(184, 146, 106, 0.08)',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '6px'
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                          <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                            {pushSubscribed ? '📲 Phone Lock-Screen Alerts: ON' : '📲 Get Order Alerts on Phone Screen'}
+                          </span>
+                          {!pushSubscribed ? (
+                            <button
+                              type="button"
+                              disabled={pushBusy}
+                              onClick={handleEnableMobilePush}
+                              className="admin-btn admin-btn-primary admin-btn-sm"
+                              style={{ padding: '5px 10px', fontSize: '0.72rem', minHeight: '30px' }}
+                            >
+                              {pushBusy ? 'Enabling...' : 'Enable Now'}
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={pushBusy}
+                              onClick={handleTestMobilePush}
+                              className="admin-btn admin-btn-ghost admin-btn-sm"
+                              style={{ padding: '4px 10px', fontSize: '0.72rem', minHeight: '28px' }}
+                            >
+                              {pushBusy ? 'Sending...' : '🔔 Test Alert'}
+                            </button>
+                          )}
+                        </div>
+                        {pushStatusMsg && (
+                          <div style={{ fontSize: '0.72rem', color: pushStatusMsg.startsWith('✓') ? '#10B981' : '#EF4444' }}>
+                            {pushStatusMsg}
+                          </div>
+                        )}
+                      </div>
+                    )}
 
                     {notifications.length === 0 ? (
                       <div className="admin-notif-empty">

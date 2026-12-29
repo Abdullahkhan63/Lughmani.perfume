@@ -190,27 +190,113 @@ export function showDesktopNotification(notif, onOpenOrder) {
   if (typeof window === 'undefined' || !('Notification' in window)) return;
   if (Notification.permission !== 'granted') return;
 
+  const title = notif.title || 'New Perfume Order';
+  const body = notif.message ||
+    `${notif.order_number || `#${notif.order_id}`} · ${notif.customer_name || 'Customer'} (PKR ${parseFloat(notif.order_total || 0).toLocaleString()})`;
+  const options = {
+    body,
+    icon: '/pwa-icon.svg',
+    badge: '/pwa-icon.svg',
+    tag: notif.event_key || `lp-notif-${notif.id}`,
+    renotify: true,
+    requireInteraction: true,
+    silent: false,
+    vibrate: [250, 100, 250, 100, 400],
+    data: { url: notif.order_id ? `/admin/orders?orderId=${notif.order_id}` : '/admin/orders' }
+  };
+
+  // Prefer ServiceWorkerRegistration.showNotification (REQUIRED on Android Chrome mobile!)
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.ready
+      .then((reg) => {
+        if (reg && typeof reg.showNotification === 'function') {
+          return reg.showNotification(title, options);
+        }
+        throw new Error('fallback');
+      })
+      .catch(() => {
+        try {
+          const n = new Notification(title, { ...options, icon: LUGHMANI_ICON_DATA_URI });
+          n.onclick = () => {
+            window.focus();
+            if (onOpenOrder && notif.order_id) onOpenOrder(notif.order_id);
+            n.close();
+          };
+        } catch { /* ignore */ }
+      });
+    return;
+  }
+
   try {
-    const title = `${notif.title || 'New Order Received'} — Lughmani Perfume`;
-    const body = notif.message ||
-      `${notif.customer_name || 'Customer'} • ${notif.order_number || `#${notif.order_id}`} • PKR ${parseFloat(notif.order_total || 0).toLocaleString()}`;
-
-    const n = new Notification(title, {
-      body,
-      icon: LUGHMANI_ICON_DATA_URI,
-      tag: notif.event_key || `lp-notif-${notif.id}`,
-      silent: false
-    });
-
+    const n = new Notification(title, { ...options, icon: LUGHMANI_ICON_DATA_URI });
     n.onclick = () => {
       window.focus();
-      if (onOpenOrder && notif.order_id) {
-        onOpenOrder(notif.order_id);
-      }
+      if (onOpenOrder && notif.order_id) onOpenOrder(notif.order_id);
       n.close();
     };
   } catch {
     // Ignore browser desktop notification restrictions
   }
+}
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
+export function isPushSupported() {
+  return (
+    typeof window !== 'undefined' &&
+    'serviceWorker' in navigator &&
+    'PushManager' in window &&
+    'Notification' in window
+  );
+}
+
+export async function getCurrentPushSubscription() {
+  if (!isPushSupported()) return null;
+  try {
+    const reg = await navigator.serviceWorker.register('/sw.js');
+    await navigator.serviceWorker.ready;
+    return await reg.pushManager.getSubscription();
+  } catch {
+    return null;
+  }
+}
+
+export async function enableMobilePushNotifications(adminApi) {
+  if (!isPushSupported()) {
+    throw new Error('This browser does not support mobile push notifications. Use Chrome on Android or Add to Home Screen on iOS.');
+  }
+
+  const perm = await requestDesktopPermission();
+  if (perm !== 'granted') {
+    throw new Error('Notification permission was denied. Please allow notifications in your browser settings.');
+  }
+
+  await unlockAudioPlayback();
+
+  const reg = await navigator.serviceWorker.register('/sw.js');
+  await navigator.serviceWorker.ready;
+
+  const { publicKey } = await adminApi.getPushPublicKey();
+  if (!publicKey) throw new Error('Server push key unavailable.');
+
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) {
+    sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(publicKey)
+    });
+  }
+
+  await adminApi.subscribePush(sub.toJSON());
+  return sub;
 }
 

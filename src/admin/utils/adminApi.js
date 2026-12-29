@@ -132,7 +132,7 @@ export const adminApi = {
   },
   getCustomer: (id) => adminFetch(`/customers/${id}`, { headers: adminHeaders() }),
 
-  // Real-Time Admin Notifications
+  // Real-Time Admin Notifications & Mobile Push
   getNotifications: (limit = 50) =>
     adminFetch(`/notifications?limit=${limit}`, { headers: adminHeaders() }),
   markNotificationRead: (id) =>
@@ -141,4 +141,20 @@ export const adminApi = {
     adminFetch('/notifications/read-all', { method: 'PATCH', headers: adminHeaders() }),
   deleteNotification: (id) =>
     adminFetch(`/notifications/${id}`, { method: 'DELETE', headers: adminHeaders() }),
+  getPushPublicKey: () =>
+    adminFetch('/notifications/push-public-key', { headers: adminHeaders() }),
+  subscribePush: (subscription) =>
+    adminFetch('/notifications/push-subscribe', {
+      method: 'POST',
+      headers: adminHeaders(),
+      body: JSON.stringify({ subscription })
+    }),
+  unsubscribePush: (endpoint) =>
+    adminFetch('/notifications/push-unsubscribe', {
+      method: 'POST',
+      headers: adminHeaders(),
+      body: JSON.stringify({ endpoint })
+    }),
+  sendTestPush: () =>
+    adminFetch('/notifications/push-test', { method: 'POST', headers: adminHeaders() }),
 };

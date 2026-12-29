@@ -292,12 +292,17 @@ router.post('/', optionalAuthMiddleware, async (req, res) => {
         .query('DELETE FROM CartItems WHERE user_id = @userId');
     }
 
-    // 8.5. Persist & broadcast real-time Socket.IO notification to all connected Admins
+    // 8.5. Persist & broadcast real-time Socket.IO + Mobile Push notification to all Admins
+    const itemSummary = verifiedItems
+      .slice(0, 2)
+      .map(i => `${i.product_name}${i.quantity > 1 ? ` ×${i.quantity}` : ''}`)
+      .join(', ') + (verifiedItems.length > 2 ? ` +${verifiedItems.length - 2} more` : '');
+
     createAndEmitAdminNotification({
       eventKey: `new_order_${orderId}`,
       type: 'new_order',
-      title: 'New Order Received',
-      message: `${customerName} ordered ${totalQuantity} ${totalQuantity === 1 ? 'perfume' : 'perfumes'} (PKR ${finalTotal.toLocaleString()})`,
+      title: 'New Perfume Order',
+      message: `${orderNumber} · ${customerName} ordered ${itemSummary} (PKR ${finalTotal.toLocaleString()})`,
       orderId,
       orderNumber,
       customerName,

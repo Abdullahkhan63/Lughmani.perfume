@@ -2,6 +2,12 @@ const express = require('express');
 const { getPool, sql } = require('../config/db');
 const { adminAuthMiddleware } = require('../middleware/auth');
 const { emitAdminNotificationSync } = require('../services/realtimeService');
+const {
+  getPublicVapidKey,
+  savePushSubscription,
+  removePushSubscription,
+  sendPushToAllAdmins
+} = require('../services/pushService');
 
 const router = express.Router();
 router.use(adminAuthMiddleware);
@@ -62,6 +68,67 @@ router.patch('/:id/read', async (req, res) => {
   } catch (err) {
     console.error('Mark notification read error:', err);
     res.status(500).json({ error: 'Failed to update notification.' });
+  }
+});
+
+// GET /api/admin/notifications/push-public-key - Return VAPID public key for browser PushManager
+router.get('/push-public-key', async (req, res) => {
+  try {
+    const publicKey = await getPublicVapidKey();
+    res.json({ publicKey });
+  } catch (err) {
+    console.error('VAPID public key error:', err);
+    res.status(500).json({ error: 'Failed to initialize push notifications.' });
+  }
+});
+
+// POST /api/admin/notifications/push-subscribe - Save mobile/desktop Web Push subscription
+router.post('/push-subscribe', async (req, res) => {
+  try {
+    const { subscription } = req.body || {};
+    if (!subscription || !subscription.endpoint) {
+      return res.status(400).json({ error: 'Valid push subscription is required.' });
+    }
+    await savePushSubscription({
+      adminId: req.admin?.id || null,
+      subscription,
+      userAgent: req.headers['user-agent'] || ''
+    });
+    res.json({ message: 'Mobile push notifications enabled for this device!' });
+  } catch (err) {
+    console.error('Push subscribe error:', err);
+    res.status(500).json({ error: 'Failed to save push subscription.' });
+  }
+});
+
+// POST /api/admin/notifications/push-unsubscribe - Remove device push subscription
+router.post('/push-unsubscribe', async (req, res) => {
+  try {
+    const { endpoint } = req.body || {};
+    if (endpoint) await removePushSubscription(endpoint);
+    res.json({ message: 'Mobile push notifications disabled for this device.' });
+  } catch (err) {
+    console.error('Push unsubscribe error:', err);
+    res.status(500).json({ error: 'Failed to unsubscribe device.' });
+  }
+});
+
+// POST /api/admin/notifications/push-test - Send a live test notification to subscribed phone(s)
+router.post('/push-test', async (req, res) => {
+  try {
+    const result = await sendPushToAllAdmins({
+      title: 'New Perfume Order',
+      body: 'LP-TEST-0001 · Sample Customer ordered Monarch (PKR 2,149)',
+      url: '/admin/orders',
+      tag: `lp-test-${Date.now()}`
+    });
+    if (result.total === 0) {
+      return res.status(400).json({ error: 'No subscribed devices yet. Tap "Enable Phone Alerts" first.' });
+    }
+    res.json({ message: `Test notification sent to ${result.sent} device(s)!`, ...result });
+  } catch (err) {
+    console.error('Push test error:', err);
+    res.status(500).json({ error: 'Failed to send test push notification.' });
   }
 });
 

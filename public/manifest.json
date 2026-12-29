@@ -1,0 +1,18 @@
+{
+  "name": "Lughmani Perfume",
+  "short_name": "Lughmani",
+  "description": "Lughmani Perfumes — Luxury Fragrances & Admin Order Alerts",
+  "start_url": "/admin",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#11100E",
+  "theme_color": "#11100E",
+  "icons": [
+    {
+      "src": "/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
 const { getPool, sql } = require('../config/db');
+const { sendPushToAllAdmins } = require('./pushService');
 
 const ADMIN_JWT_SECRET = process.env.ADMIN_JWT_SECRET || 'lughmani-admin-secret-key-2024-secure';
 
@@ -124,10 +125,19 @@ async function createAndEmitAdminNotification({
 
     const notification = inserted.recordset[0];
 
-    // Broadcast instantly to all authenticated admin clients
+    // Broadcast instantly to all authenticated admin clients (desktop & mobile open tabs)
     if (io) {
       io.to('admins').emit('admin:notification', notification);
     }
+
+    // Also deliver native Web Push notification to subscribed Admin phones (works even on lock screen!)
+    sendPushToAllAdmins({
+      title: title || 'New Perfume Order',
+      body: message || `${orderNumber || `#${orderId}`} · ${customerName || 'Customer'} placed a new order (PKR ${parseFloat(orderTotal || 0).toLocaleString()})`,
+      url: orderId ? `/admin/orders?orderId=${orderId}` : '/admin/orders',
+      tag: eventKey || `lp-order-${orderId || Date.now()}`,
+      orderId
+    }).catch((err) => console.error('⚠️ Admin Web Push warning:', err.message));
 
     return { duplicate: false, notification };
   } catch (err) {
