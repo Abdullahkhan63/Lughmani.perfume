@@ -323,11 +323,11 @@ router.get('/hero-slides', async (req, res) => {
 });
 
 // POST /api/admin/dashboard/hero-slides - Add a new hero slide (file upload or image_url)
-router.post('/hero-slides', upload.single('image'), async (req, res) => {
+router.post('/hero-slides', upload.single('image'), processProductImage, async (req, res) => {
   try {
     let imageUrl = (req.body.image_url || '').trim();
-    if (req.file) {
-      imageUrl = await processProductImage(req.file);
+    if (req.file && req.file.url) {
+      imageUrl = req.file.url;
     }
 
     if (!imageUrl) {
@@ -357,7 +357,7 @@ router.post('/hero-slides', upload.single('image'), async (req, res) => {
 });
 
 // PUT /api/admin/dashboard/hero-slides/:id - Update/replace an existing hero slide
-router.put('/hero-slides/:id', upload.single('image'), async (req, res) => {
+router.put('/hero-slides/:id', upload.single('image'), processProductImage, async (req, res) => {
   try {
     const { id } = req.params;
     const slides = await getHeroSlides();
@@ -368,8 +368,8 @@ router.put('/hero-slides/:id', upload.single('image'), async (req, res) => {
     }
 
     let imageUrl = (req.body.image_url || '').trim();
-    if (req.file) {
-      imageUrl = await processProductImage(req.file);
+    if (req.file && req.file.url) {
+      imageUrl = req.file.url;
     }
 
     const existing = slides[index];
