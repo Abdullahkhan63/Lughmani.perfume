@@ -55,7 +55,7 @@ export default function Contact() {
       <div className="container">
         
         {/* Header */}
-        <div style={{ textAlign: 'center', maxWidth: '750px', margin: '0 auto 50px' }}>
+        <div className="contact-page-header" style={{ textAlign: 'center', maxWidth: '750px', margin: '0 auto 50px' }}>
           <div style={{ 
             color: 'var(--gold-primary)', 
             textTransform: 'uppercase', 
@@ -66,7 +66,7 @@ export default function Contact() {
           }}>
             Concierge & Client Care
           </div>
-          <h1 className="section-title" style={{ fontSize: '2.8rem', marginBottom: '16px' }}>
+          <h1 className="section-title contact-page-title" style={{ fontSize: '2.8rem', marginBottom: '16px' }}>
             Get in Touch
           </h1>
           <p className="section-subtitle" style={{ fontSize: '1.05rem', margin: '0 auto' }}>
@@ -95,7 +95,7 @@ export default function Contact() {
               width: '54px',
               height: '54px',
               borderRadius: '50%',
-              background: 'rgba(194, 16, 16, 0.12)',
+              background: 'rgba(184, 146, 106, 0.14)',
               color: 'var(--gold-primary)',
               display: 'flex',
               alignItems: 'center',
@@ -179,7 +179,7 @@ export default function Contact() {
               width: '54px',
               height: '54px',
               borderRadius: '50%',
-              background: 'rgba(194, 16, 16, 0.12)',
+              background: 'rgba(184, 146, 106, 0.14)',
               color: 'var(--gold-primary)',
               display: 'flex',
               alignItems: 'center',
@@ -218,7 +218,7 @@ export default function Contact() {
               width: '54px',
               height: '54px',
               borderRadius: '50%',
-              background: 'rgba(194, 16, 16, 0.12)',
+              background: 'rgba(184, 146, 106, 0.14)',
               color: 'var(--gold-primary)',
               display: 'flex',
               alignItems: 'center',
@@ -243,7 +243,7 @@ export default function Contact() {
         <div className="contact-main-grid">
           
           {/* Contact Form */}
-          <div style={{
+          <div className="contact-form-card" style={{
             background: 'var(--bg-card)',
             border: '1px solid var(--border-subtle)',
             borderRadius: '12px',

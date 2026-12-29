@@ -145,7 +145,7 @@ export default function Checkout() {
             </div>
 
             <div style={{
-              background: 'rgba(194, 16, 16, 0.08)',
+              background: 'rgba(184, 146, 106, 0.10)',
               border: '1px solid var(--border-gold)',
               borderRadius: '8px',
               padding: '16px',

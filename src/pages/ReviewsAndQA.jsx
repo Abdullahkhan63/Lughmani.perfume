@@ -156,7 +156,7 @@ export default function ReviewsAndQA() {
       <div className="container">
         
         {/* Page Header */}
-        <div style={{ textAlign: 'center', maxWidth: '820px', margin: '0 auto 40px' }}>
+        <div className="reviews-page-header" style={{ textAlign: 'center', maxWidth: '820px', margin: '0 auto 40px' }}>
           <div style={{ 
             color: 'var(--gold-primary)', 
             textTransform: 'uppercase', 
@@ -167,7 +167,7 @@ export default function ReviewsAndQA() {
           }}>
             Client Voices & Fragrance Guide
           </div>
-          <h1 className="section-title" style={{ fontSize: '3rem', marginBottom: '16px' }}>
+          <h1 className="section-title reviews-page-title" style={{ fontSize: '3rem', marginBottom: '16px' }}>
             Reviews, Q&A & Feedback
           </h1>
           <p className="section-subtitle" style={{ fontSize: '1.05rem', margin: '0 auto', lineHeight: '1.7' }}>
@@ -176,7 +176,7 @@ export default function ReviewsAndQA() {
         </div>
 
         {/* Highlight Scorecard */}
-        <div style={{
+        <div className="reviews-scorecard" style={{
           background: 'var(--bg-card)',
           border: '1px solid var(--border-subtle)',
           borderRadius: '16px',
@@ -188,7 +188,7 @@ export default function ReviewsAndQA() {
           gap: '24px',
           marginBottom: '40px'
         }}>
-          <div style={{ textAlign: 'center' }}>
+          <div className="reviews-scorecard-hero" style={{ textAlign: 'center' }}>
             <div style={{ fontSize: '3rem', fontWeight: 800, color: 'var(--gold-primary)', lineHeight: 1 }}>
               {stats.averageRating}
             </div>
@@ -200,7 +200,7 @@ export default function ReviewsAndQA() {
             </div>
           </div>
 
-          <div style={{ textAlign: 'center', borderLeft: '1px solid var(--border-subtle)', borderRight: '1px solid var(--border-subtle)', padding: '0 30px' }}>
+          <div className="reviews-scorecard-mid" style={{ textAlign: 'center', borderLeft: '1px solid var(--border-subtle)', borderRight: '1px solid var(--border-subtle)', padding: '0 30px' }}>
             <div style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px' }}>
               98%
             </div>
@@ -226,7 +226,7 @@ export default function ReviewsAndQA() {
         </div>
 
         {/* Navigation Tabs */}
-        <div style={{
+        <div className="reviews-tabs-bar" style={{
           display: 'flex',
           justifyContent: 'center',
           gap: '12px',

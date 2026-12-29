@@ -6568,12 +6568,481 @@ button {
   }
 }
 
-@media (max-width: 390px) {
+@media (max-width: 340px) {
   .pdp-action-row {
     flex-direction: column !important;
   }
 
   .pdp-qty-stepper {
     width: 100% !important;
+  }
+}
+
+/* ============================================================================
+   MOBILE LUXURY BOUTIQUE UX AUDIT REFINEMENTS (375px & 390px FOCUS)
+   Elevates hierarchy, rhythm, typography, imagery & touch targets on mobile
+   without altering desktop layouts or business logic.
+   ============================================================================ */
+@media (max-width: 767px) {
+  /* 1. Hero Section — Editorial framing, cleaner mobile rhythm, touch-swipe primary */
+  .rosin-slider-arrow {
+    display: none !important;
+  }
+
+  .rosin-hero-caption {
+    font-size: 0.92rem !important;
+    letter-spacing: 0.08em !important;
+    line-height: 1.5 !important;
+    margin-bottom: 24px !important;
+  }
+
+  .gucci-hero-frame {
+    inset: 102px 10px 10px 10px !important;
+  }
+
+  /* 2. Dual Editorial Banners — Balanced 16:10 luxury cards, no cramped text */
+  .rosin-dual-banners {
+    padding: 36px 0 20px !important;
+  }
+
+  .rosin-dual-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  .rosin-banner-card {
+    aspect-ratio: 16 / 10 !important;
+    min-height: 210px !important;
+    max-height: 260px !important;
+  }
+
+  .rosin-banner-text {
+    padding: 20px 18px !important;
+  }
+
+  .rosin-banner-text h3 {
+    font-size: 1.55rem !important;
+    line-height: 1.18 !important;
+  }
+
+  /* 3. Olfactory Pyramid — Tighter editorial rhythm */
+  .rosin-pyramid-section {
+    padding: 40px 0 !important;
+  }
+
+  .rosin-pyramid-section .gucci-section-header {
+    margin-bottom: 26px !important;
+  }
+
+  .rosin-pyramid-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .rosin-note-card {
+    padding: 22px 18px !important;
+  }
+
+  /* 4. Collection Filter Tabs — Single sleek swipeable row (no awkward wrapping) */
+  .gucci-filter-tabs {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 20px !important;
+    padding: 0 4px 10px !important;
+    margin-bottom: 26px !important;
+  }
+
+  .gucci-filter-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gucci-filter-tab {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    font-size: 0.72rem !important;
+    letter-spacing: 0.14em !important;
+  }
+
+  /* 5. Featured Edition 50/50 Split — Crisp vertical editorial storytelling */
+  .gucci-split-section {
+    padding: 44px 0 !important;
+  }
+
+  .gucci-split-grid {
+    grid-template-columns: 1fr !important;
+    gap: 24px !important;
+  }
+
+  .gucci-split-media {
+    max-height: 360px !important;
+    aspect-ratio: 4 / 5;
+  }
+
+  .gucci-split-title {
+    font-size: 1.85rem !important;
+    line-height: 1.15 !important;
+  }
+
+  .gucci-split-desc {
+    font-size: 0.9rem !important;
+    line-height: 1.65 !important;
+  }
+
+  .gucci-notes-strip {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 14px 0 !important;
+  }
+
+  .gucci-note-item .note-label {
+    font-size: 0.56rem !important;
+    letter-spacing: 0.1em !important;
+  }
+
+  .gucci-note-item .note-value {
+    font-size: 0.8rem !important;
+  }
+
+  .gucci-split-actions {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+
+  .gucci-split-actions a,
+  .gucci-split-actions button {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 10px !important;
+    justify-content: center;
+    text-align: center;
+    font-size: 0.72rem !important;
+  }
+
+  /* 6. Scent Finder Concierge Box — Uncrowded luxury consultation card */
+  .gucci-concierge-section {
+    padding: 36px 0 !important;
+  }
+
+  .gucci-concierge-box {
+    padding: 28px 16px !important;
+  }
+
+  .gucci-concierge-box .gucci-section-header {
+    margin-bottom: 24px !important;
+  }
+
+  .gucci-quiz-grid {
+    grid-template-columns: 1fr !important;
+    gap: 24px !important;
+  }
+
+  .gucci-quiz-result {
+    flex-direction: column !important;
+    text-align: center !important;
+    padding: 20px 16px !important;
+  }
+
+  .gucci-quiz-result-img {
+    width: 140px !important;
+    height: 165px !important;
+    margin: 0 auto !important;
+  }
+
+  .gucci-quiz-result-info > div:last-child {
+    justify-content: center !important;
+  }
+
+  /* 7. Atelier Promise & Client Reflections */
+  .gucci-services-section,
+  .gucci-reviews-section {
+    padding: 44px 0 !important;
+  }
+
+  .gucci-services-section .gucci-section-header,
+  .gucci-reviews-section .gucci-section-header {
+    margin-bottom: 26px !important;
+  }
+
+  .gucci-services-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  .gucci-service-card {
+    padding: 18px 14px !important;
+  }
+
+  .gucci-service-card h4 {
+    font-size: 0.95rem !important;
+  }
+
+  .gucci-service-card p {
+    font-size: 0.78rem !important;
+    line-height: 1.5 !important;
+  }
+
+  .gucci-reviews-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  .gucci-review-card {
+    padding: 20px 18px !important;
+  }
+
+  /* 8. Product Detail Page — Sleek Boutique Layout at 375px & 390px */
+  .pdp-grid {
+    gap: 22px !important;
+  }
+
+  .pdp-brand-eyebrow {
+    font-size: 0.68rem !important;
+    letter-spacing: 0.2em !important;
+  }
+
+  .pdp-title {
+    font-size: 1.8rem !important;
+    line-height: 1.15 !important;
+    margin-bottom: 8px !important;
+  }
+
+  .pdp-price {
+    font-size: 1.18rem !important;
+  }
+
+  .pdp-action-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  .pdp-qty-stepper {
+    width: 112px !important;
+    min-width: 108px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .pdp-btn-add {
+    flex: 1 !important;
+    min-height: 48px !important;
+    font-size: 0.76rem !important;
+    letter-spacing: 0.14em !important;
+  }
+
+  .pdp-btn-buy {
+    min-height: 48px !important;
+    font-size: 0.76rem !important;
+    letter-spacing: 0.16em !important;
+  }
+
+  /* 9. Contact Page — Refined 2-Col Compact Info Grid & Luxury Spacing */
+  .contact-page {
+    padding-top: calc(var(--nav-height) + 26px) !important;
+    padding-bottom: 56px !important;
+  }
+
+  .contact-page-header {
+    margin-bottom: 28px !important;
+  }
+
+  .contact-page-title {
+    font-size: 2rem !important;
+    margin-bottom: 10px !important;
+  }
+
+  .contact-info-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    margin-bottom: 28px !important;
+  }
+
+  .contact-card {
+    padding: 18px 12px !important;
+  }
+
+  .contact-card h3 {
+    font-size: 0.92rem !important;
+  }
+
+  .contact-card p {
+    font-size: 0.74rem !important;
+    margin-bottom: 10px !important;
+  }
+
+  .contact-card a {
+    font-size: 0.78rem !important;
+    word-break: break-word;
+  }
+
+  .contact-form-card {
+    padding: 22px 16px !important;
+  }
+
+  /* 10. Reviews & Q&A Page — Balanced Scorecard & Swipeable Pill Tabs */
+  .reviews-qa-page {
+    padding-top: calc(var(--nav-height) + 26px) !important;
+    padding-bottom: 60px !important;
+  }
+
+  .reviews-page-header {
+    margin-bottom: 24px !important;
+  }
+
+  .reviews-page-title {
+    font-size: 2rem !important;
+    line-height: 1.15 !important;
+    margin-bottom: 10px !important;
+  }
+
+  .reviews-scorecard {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 16px 12px !important;
+    padding: 20px 16px !important;
+    margin-bottom: 24px !important;
+  }
+
+  .reviews-scorecard-hero {
+    grid-column: 1 / -1 !important;
+    padding-bottom: 14px !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+  }
+
+  .reviews-scorecard-mid {
+    border-left: none !important;
+    border-right: 1px solid var(--border-subtle) !important;
+    padding: 0 10px 0 0 !important;
+  }
+
+  .reviews-tabs-bar {
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 8px !important;
+    margin-bottom: 24px !important;
+    padding-bottom: 4px;
+  }
+
+  .reviews-tabs-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .reviews-tabs-bar button {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    padding: 10px 16px !important;
+    font-size: 0.8rem !important;
+    min-height: 42px;
+  }
+
+  /* 11. Order Tracking — Editorial Vertical 7-Step Timeline on Mobile */
+  .track-title {
+    font-size: 1.85rem !important;
+  }
+
+  .track-search-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .track-submit-btn {
+    width: 100% !important;
+    min-height: 46px !important;
+  }
+
+  .track-summary-bar {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 14px !important;
+  }
+
+  .track-summary-actions {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .track-info-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .track-info-tile {
+    padding: 12px !important;
+  }
+
+  .track-stepper {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+    padding-left: 4px;
+  }
+
+  .track-step {
+    flex-direction: row !important;
+    align-items: center !important;
+    text-align: left !important;
+    gap: 14px !important;
+    padding: 10px 0 !important;
+    position: relative;
+  }
+
+  .track-step::before,
+  .track-step::after {
+    display: none !important;
+  }
+
+  .track-step:not(:last-child)::after {
+    display: block !important;
+    content: '';
+    position: absolute;
+    left: 14px;
+    top: 36px;
+    bottom: -10px;
+    width: 2px;
+    background: var(--border-subtle);
+  }
+
+  .track-step.completed:not(:last-child)::after {
+    background: var(--gold-primary);
+  }
+
+  .track-step-node {
+    width: 30px !important;
+    height: 30px !important;
+    flex-shrink: 0 !important;
+    z-index: 2;
+  }
+
+  .track-step-label {
+    margin-top: 0 !important;
+    font-size: 0.86rem !important;
+    text-align: left !important;
+  }
+
+  /* 12. About Page Mobile Polish */
+  .about-hero h1 {
+    font-size: 2.15rem !important;
+    line-height: 1.15 !important;
+  }
+
+  .about-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  .about-card {
+    padding: 22px 18px !important;
   }
 }

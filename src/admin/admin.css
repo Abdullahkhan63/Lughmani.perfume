@@ -1648,6 +1648,15 @@
 
 /* ─── TABLET & MOBILE SIDEBAR DRAWER (<= 1024px) ─── */
 @media (max-width: 1024px) {
+  #sidebar-toggle {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+  }
+
   .admin-sidebar {
     position: fixed !important;
     top: 0;
@@ -1684,13 +1693,15 @@
 /* ─── LARGE MOBILE (<= 767px) ─── */
 @media (max-width: 767px) {
   .admin-topbar {
-    padding: 12px 14px !important;
+    padding: 0 12px !important;
+    min-height: 58px;
     gap: 8px !important;
-    flex-wrap: wrap;
+    flex-wrap: nowrap !important;
+    align-items: center;
   }
 
   .admin-topbar-title {
-    font-size: 1.15rem !important;
+    font-size: 1.05rem !important;
     flex: 1;
     min-width: 0;
     white-space: nowrap;
@@ -1700,7 +1711,20 @@
 
   .admin-topbar-actions {
     gap: 6px !important;
-    flex-wrap: wrap;
+    flex-wrap: nowrap !important;
+    flex-shrink: 0;
+  }
+
+  .admin-pending-banner {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    padding: 14px !important;
+  }
+
+  .admin-pending-banner .admin-btn {
+    width: 100%;
+    justify-content: center;
   }
 
   .admin-page {
@@ -1807,7 +1831,7 @@
 @media (max-width: 520px) {
   .admin-notif-dropdown {
     position: fixed !important;
-    top: 64px !important;
+    top: 62px !important;
     left: 10px !important;
     right: 10px !important;
     width: auto !important;
@@ -1815,13 +1839,35 @@
     z-index: 300;
   }
 
+  /* Sleek 2-column mobile KPI grid at 375px & 390px (feels like a native mobile dashboard) */
   .admin-stats-grid {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .admin-stat-card {
+    padding: 14px 12px !important;
+  }
+
+  .admin-stat-value {
+    font-size: 1.2rem !important;
+    word-break: break-word;
+  }
+
+  .admin-stat-label {
+    font-size: 0.68rem !important;
+    letter-spacing: 0.08em !important;
   }
 
   .admin-login-card {
     width: calc(100vw - 24px) !important;
     padding: 24px 18px !important;
+  }
+}
+
+@media (max-width: 340px) {
+  .admin-stats-grid {
+    grid-template-columns: 1fr !important;
   }
 }
 
