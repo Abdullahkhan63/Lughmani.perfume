@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
 const REVEAL_RULES = [
-  { selector: '.pdp-media-col, .contact-main-grid > div:first-child, .checkout-form-container', cls: 'lp-reveal-left' },
-  { selector: '.pdp-info-col, .contact-main-grid > div:last-child, .checkout-summary', cls: 'lp-reveal-right' },
+  { selector: '.pdp-media-col', cls: 'lp-reveal-left' },
+  { selector: '.pdp-info-col', cls: 'lp-reveal-right' },
   { selector: '.rosin-banner-card, .pdp-image-stage', cls: 'lp-reveal-zoom' },
   {
     selector: [
@@ -15,7 +15,6 @@ const REVEAL_RULES = [
       '.pdp-acc-item',
       '.track-result-card',
       '.my-order-card',
-      '.checkout-section',
       '.rosin-footer-col'
     ].join(', '),
     cls: 'lp-reveal'
@@ -81,7 +80,7 @@ export default function LuxuryPolish() {
           }
         });
       },
-      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+      { threshold: 0.01, rootMargin: '0px 0px 80px 0px' }
     );
 
     const registerElements = () => {
