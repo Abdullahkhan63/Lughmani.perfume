@@ -1,14 +1,35 @@
 import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+
+const REVEAL_SELECTOR = [
+  '.product-card',
+  '.gucci-section-header',
+  '.rosin-olfactory-card',
+  '.rosin-banner-card',
+  '.rosin-scent-finder',
+  '.rosin-promise-card',
+  '.pdp-image-stage',
+  '.pdp-info-col',
+  '.pdp-acc-item',
+  '.track-result-card',
+  '.my-order-card',
+  '.checkout-section',
+  '.contact-main-grid > div',
+  '.rosin-footer-col'
+].join(', ');
 
 /**
- * Subtle Haute-Parfumerie UI Polish:
+ * Haute-Parfumerie UI Polish & Smooth Scroll-Reveal Engine:
  * 1. Top champagne-gold scroll progress hairline
  * 2. Smooth desktop ambient gold cursor ring (auto-disabled on touch devices)
+ * 3. GPU-accelerated scroll-triggered reveal animations across mobile & desktop
  */
 export default function LuxuryPolish() {
+  const location = useLocation();
   const [scrollPct, setScrollPct] = useState(0);
   const [cursorPos, setCursorPos] = useState({ x: -100, y: -100, visible: false, hover: false });
 
+  // 1. Top Gold Scroll Progress Bar
   useEffect(() => {
     const onScroll = () => {
       const doc = document.documentElement;
@@ -18,10 +39,10 @@ export default function LuxuryPolish() {
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [location.pathname]);
 
+  // 2. Desktop-Only Ambient Gold Cursor Ring
   useEffect(() => {
-    // Only enable subtle luxury cursor ring on fine-pointer desktop devices
     if (!window.matchMedia('(pointer: fine)').matches) return;
 
     const onMove = (e) => {
@@ -42,6 +63,58 @@ export default function LuxuryPolish() {
     };
   }, []);
 
+  // 3. Global Mobile & Desktop Smooth Scroll-Reveal Animations
+  useEffect(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('lp-revealed');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+    );
+
+    const registerElements = () => {
+      const nodes = document.querySelectorAll(REVEAL_SELECTOR);
+      nodes.forEach((el, idx) => {
+        if (el.dataset.lpRevealBound === '1') return;
+        el.dataset.lpRevealBound = '1';
+        el.classList.add('lp-reveal');
+
+        // Stagger sibling cards gently (0ms, 70ms, 140ms, 210ms)
+        const stagger = (idx % 4) * 70;
+        el.style.setProperty('--lp-reveal-delay', `${stagger}ms`);
+
+        // Immediately reveal items already visible in viewport
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
+          requestAnimationFrame(() => el.classList.add('lp-revealed'));
+        } else {
+          observer.observe(el);
+        }
+      });
+    };
+
+    registerElements();
+
+    // Watch for async-loaded products, accordions, or filtered items
+    const mutObserver = new MutationObserver(() => {
+      registerElements();
+    });
+    mutObserver.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      observer.disconnect();
+      mutObserver.disconnect();
+    };
+  }, [location.pathname, location.search]);
+
   return (
     <>
       {/* Top Champagne-Gold Scroll Progress Hairline */}
@@ -60,4 +133,3 @@ export default function LuxuryPolish() {
     </>
   );
 }
-

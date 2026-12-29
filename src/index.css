@@ -6181,3 +6181,206 @@ canvas {
     grid-template-columns: 1fr !important;
   }
 }
+
+
+/* ============================================================================
+   SILKY SCROLL-TRIGGERED REVEAL ANIMATIONS & MOBILE-FIRST UX POLISH
+   ============================================================================ */
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* GPU-accelerated scroll reveal for mobile & desktop */
+.lp-reveal {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0) scale(0.985);
+  transition:
+    opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1) var(--lp-reveal-delay, 0ms),
+    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1) var(--lp-reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.lp-reveal.lp-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Touch Devices: Always show ADD TO BAG on product cards (no hover on mobile!) */
+@media (hover: none), (max-width: 768px) {
+  .gucci-quick-add {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+    visibility: visible !important;
+    padding: 10px 8px !important;
+    font-size: 0.68rem !important;
+    letter-spacing: 0.12em !important;
+  }
+
+  .product-card:active {
+    transform: scale(0.985);
+    transition: transform 0.15s ease;
+  }
+}
+
+/* Enhanced Mobile Layout & Ergonomics (<= 768px) */
+@media (max-width: 768px) {
+  :root {
+    --nav-height: 92px;
+  }
+
+  /* Hero section — crisp proportion & readable typography on mobile */
+  .rosin-hero-slider,
+  .gucci-hero {
+    min-height: 68svh !important;
+    max-height: 620px;
+  }
+
+  .rosin-hero-content,
+  .gucci-hero-content {
+    padding: 88px 18px 42px !important;
+  }
+
+  .rosin-hero-subtitle,
+  .gucci-hero-subtitle {
+    font-size: 0.88rem !important;
+    line-height: 1.5 !important;
+    max-width: 92% !important;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Section spacing tightened gracefully for mobile */
+  .gucci-section,
+  .rosin-section {
+    padding-top: 48px !important;
+    padding-bottom: 48px !important;
+  }
+
+  .gucci-section-title {
+    font-size: clamp(1.65rem, 6.8vw, 2.2rem) !important;
+    line-height: 1.2 !important;
+  }
+
+  /* Olfactory Layers & Scent Finder mobile cards */
+  .rosin-olfactory-grid,
+  .gucci-notes-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  .gucci-quiz-pills,
+  .rosin-quiz-options {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    justify-content: center;
+  }
+
+  .gucci-quiz-pill {
+    padding: 10px 16px !important;
+    font-size: 0.78rem !important;
+    min-height: 40px;
+  }
+
+  /* Product Card Mobile Polish */
+  .product-card-image {
+    aspect-ratio: 4 / 5 !important;
+  }
+
+  .product-card-badge {
+    font-size: 0.58rem !important;
+    padding: 4px 8px !important;
+    top: 8px !important;
+    left: 8px !important;
+  }
+
+  .product-card-body,
+  .gucci-card-body {
+    padding: 12px 10px !important;
+  }
+
+  .product-card-category {
+    font-size: 0.62rem !important;
+    letter-spacing: 0.1em !important;
+  }
+
+  .product-card-name {
+    font-size: 0.98rem !important;
+    margin: 4px 0 !important;
+  }
+
+  .product-card-price {
+    font-size: 0.88rem !important;
+  }
+
+  /* Product Detail Page Mobile Polish */
+  .pdp-image-stage {
+    max-height: 440px;
+    aspect-ratio: 1 / 1;
+  }
+
+  .pdp-action-row {
+    flex-direction: row !important;
+    gap: 10px !important;
+  }
+
+  .pdp-qty-stepper {
+    width: 112px !important;
+    min-width: 106px !important;
+  }
+
+  .pdp-acc-trigger {
+    padding: 16px 2px !important;
+    font-size: 1rem !important;
+  }
+
+  /* About & Reviews mobile padding */
+  .about-page,
+  .contact-page,
+  .reviews-page,
+  .checkout-page,
+  .products-page {
+    padding-top: calc(var(--nav-height) + 24px) !important;
+  }
+
+  /* Smooth slide animation for Mobile Drawer */
+  .lp-mobile-drawer {
+    animation: lpSlideInLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes lpSlideInLeft {
+  from {
+    transform: translateX(-100%);
+    opacity: 0.8;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 390px) {
+  .pdp-action-row {
+    flex-direction: column !important;
+  }
+
+  .pdp-qty-stepper {
+    width: 100% !important;
+  }
+}
