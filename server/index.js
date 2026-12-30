@@ -67,6 +67,17 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
+// Global JSON error handler (catches Multer file size/type errors cleanly as JSON)
+app.use((err, req, res, next) => {
+  if (!err) return next();
+  console.error('Unhandled server error:', err.message);
+  const status = err.code === 'LIMIT_FILE_SIZE' ? 413 : (err.status || 400);
+  const msg = err.code === 'LIMIT_FILE_SIZE'
+    ? 'Image file is too large. Please upload an image under 15MB.'
+    : (err.message || 'Server error.');
+  res.status(status).json({ error: msg });
+});
+
 // Start server
 async function start() {
   try {

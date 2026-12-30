@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import AdminLayout from '../components/AdminLayout';
 import { useAdminAuth } from '../context/AdminAuthContext';
@@ -612,6 +612,16 @@ export default function AdminSettings() {
     }
   };
 
+  const heroFormRef = useRef(null);
+  const heroFileInputRef = useRef(null);
+
+  const getUploadApiBase = () => {
+    const isLocal =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    return isLocal ? '' : (import.meta.env.VITE_API_URL || 'https://lughmani-perfume.onrender.com');
+  };
+
   const fetchHeroSlides = async () => {
     const token = localStorage.getItem('adminToken');
     if (!token) return;
@@ -619,6 +629,10 @@ export default function AdminSettings() {
       const res = await fetch('/api/admin/dashboard/hero-slides', {
         headers: { Authorization: `Bearer ${token}` }
       });
+      if (res.status === 401) {
+        adminLogout();
+        return;
+      }
       if (res.ok) {
         const data = await res.json();
         setHeroSlides(Array.isArray(data) ? data : []);
@@ -635,6 +649,7 @@ export default function AdminSettings() {
     setSlideTitle('LUGHMANI PERFUME');
     setSlideSubtitle('');
     setSlideCtaText('Explore Collection');
+    if (heroFileInputRef.current) heroFileInputRef.current.value = '';
   };
 
   const handleStartEditSlide = (slide) => {
@@ -645,6 +660,10 @@ export default function AdminSettings() {
     setSlideSubtitle(slide.subtitle || '');
     setSlideCtaText(slide.cta_text || 'Explore Collection');
     setHeroMsg('');
+    if (heroFileInputRef.current) heroFileInputRef.current.value = '';
+    setTimeout(() => {
+      heroFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
   };
 
   const handleSaveHeroSlide = async (e) => {
@@ -665,9 +684,10 @@ export default function AdminSettings() {
       formData.append('subtitle', slideSubtitle.trim());
       formData.append('cta_text', slideCtaText.trim() || 'Explore Collection');
 
-      const url = editingSlideId
+      const path = editingSlideId
         ? `/api/admin/dashboard/hero-slides/${editingSlideId}`
         : '/api/admin/dashboard/hero-slides';
+      const url = slideImageFile ? `${getUploadApiBase()}${path}` : path;
       const method = editingSlideId ? 'PUT' : 'POST';
 
       const res = await fetch(url, {
@@ -675,7 +695,17 @@ export default function AdminSettings() {
         headers: { Authorization: `Bearer ${token}` },
         body: formData
       });
-      const data = await res.json();
+      if (res.status === 401) {
+        adminLogout();
+        return;
+      }
+      const rawText = await res.text();
+      let data = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        throw new Error(`Upload failed (HTTP ${res.status}). Please try a smaller image or try again in a moment.`);
+      }
       if (res.ok) {
         setHeroSlides(data.slides || []);
         setHeroMsg(editingSlideId ? '✅ Hero slide updated! Live on storefront.' : '✅ New hero slide added! Live on storefront.');
@@ -700,7 +730,12 @@ export default function AdminSettings() {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` }
       });
-      const data = await res.json();
+      if (res.status === 401) {
+        adminLogout();
+        return;
+      }
+      const rawText = await res.text();
+      const data = rawText ? JSON.parse(rawText) : {};
       if (res.ok) {
         setHeroSlides(data.slides || []);
         if (editingSlideId === id) resetHeroForm();
@@ -1123,7 +1158,7 @@ export default function AdminSettings() {
         </div>
 
         {/* Add / Update Hero Slide Form */}
-        <form onSubmit={handleSaveHeroSlide} style={{ borderTop: '1px solid var(--admin-border)', paddingTop: '1.25rem' }}>
+        <form ref={heroFormRef} onSubmit={handleSaveHeroSlide} style={{ borderTop: '1px solid var(--admin-border)', paddingTop: '1.25rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.85rem' }}>
             <div style={{ fontSize: '0.92rem', fontWeight: 600, color: 'var(--admin-gold)' }}>
               {editingSlideId ? '✏️ Update Selected Hero Slide' : '➕ Add New Hero Section Image'}
@@ -1139,6 +1174,7 @@ export default function AdminSettings() {
             <div className="admin-form-group" style={{ marginBottom: 0 }}>
               <label className="admin-label">Upload Image File</label>
               <input
+                ref={heroFileInputRef}
                 type="file"
                 accept="image/*"
                 className="admin-input"

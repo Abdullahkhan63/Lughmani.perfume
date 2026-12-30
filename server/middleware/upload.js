@@ -21,21 +21,21 @@ if (!process.env.VERCEL) {
 const memoryStorage = multer.memoryStorage();
 
 const fileFilter = (req, file, cb) => {
-  const allowedTypes = /jpeg|jpg|png|gif|webp|avif/;
-  const extName = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-  const mimeType = allowedTypes.test(file.mimetype);
+  const allowedExt = /jpeg|jpg|jfif|png|gif|webp|avif|bmp|heic|heif/;
+  const extName = allowedExt.test(path.extname(file.originalname || '').toLowerCase());
+  const mimeType = String(file.mimetype || '').toLowerCase().startsWith('image/');
 
-  if (extName && mimeType) {
+  if (extName || mimeType) {
     cb(null, true);
   } else {
-    cb(new Error('Only image files are allowed (jpeg, jpg, png, gif, webp, avif).'));
+    cb(new Error('Only image files are allowed (jpg, png, webp, gif, avif, heic).'));
   }
 };
 
 const upload = multer({
   storage: memoryStorage,
   fileFilter,
-  limits: { fileSize: 10 * 1024 * 1024 } // 10MB max
+  limits: { fileSize: 15 * 1024 * 1024 } // 15MB max
 });
 
 /**
