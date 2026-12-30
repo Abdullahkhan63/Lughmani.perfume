@@ -20,6 +20,12 @@ async function adminFetch(url, options = {}) {
   } catch {
     throw new Error('Server is restarting or unavailable. Please wait 2 seconds and try again.');
   }
+  if (res.status === 401 && !url.startsWith('/auth/login') && !url.startsWith('/auth/signup')) {
+    localStorage.removeItem('adminToken');
+    if (typeof window !== 'undefined' && !window.location.pathname.includes('/admin/login')) {
+      window.location.href = '/admin/login';
+    }
+  }
   if (!res.ok) throw new Error(data.error || 'Request failed');
   return data;
 }

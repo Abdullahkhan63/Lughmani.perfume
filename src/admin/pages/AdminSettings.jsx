@@ -22,7 +22,7 @@ const SETTINGS_TABS = [
 ];
 
 export default function AdminSettings() {
-  const { admin, adminLogin } = useAdminAuth();
+  const { admin, adminLogin, adminLogout } = useAdminAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get('tab') || 'hero';
   const setActiveTab = (tabId) => setSearchParams({ tab: tabId });
@@ -749,6 +749,15 @@ export default function AdminSettings() {
 
     const token = localStorage.getItem('adminToken');
     if (token) {
+      // Verify session is still valid; if expired, sign out cleanly so admin can re-login
+      fetch('/api/admin/auth/me', { headers: { Authorization: `Bearer ${token}` } })
+        .then((res) => {
+          if (res.status === 401) {
+            adminLogout();
+          }
+        })
+        .catch(() => {});
+
       fetchAdminsList();
       fetchHeroSlides();
       fetchHeroButtons();

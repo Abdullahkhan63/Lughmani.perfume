@@ -248,7 +248,7 @@ router.post('/login', adminLoginLimiter, async (req, res) => {
     const token = jwt.sign(
       { id: admin.id, name: admin.name, email: admin.email, role: admin.role, isAdmin: true },
       ADMIN_JWT_SECRET,
-      { expiresIn: '8h' }
+      { expiresIn: '30d' }
     );
 
     res.json({
@@ -346,7 +346,7 @@ router.put('/credentials', adminAuthMiddleware, async (req, res) => {
     const token = jwt.sign(
       { id: updatedAdmin.id, name: updatedAdmin.name, email: updatedAdmin.email, role: updatedAdmin.role, isAdmin: true },
       ADMIN_JWT_SECRET,
-      { expiresIn: '8h' }
+      { expiresIn: '30d' }
     );
 
     res.json({
