@@ -13,6 +13,7 @@ import {
 
 const SETTINGS_TABS = [
   { id: 'hero', label: 'Hero & Buttons' },
+  { id: 'banners', label: 'Editorial Banners' },
   { id: 'scent-finder', label: 'Scent Finder' },
   { id: 'olfactory', label: 'Olfactory Layers' },
   { id: 'product-details', label: 'Product Details' },
@@ -615,6 +616,154 @@ export default function AdminSettings() {
   const heroFormRef = useRef(null);
   const heroFileInputRef = useRef(null);
 
+  // Editorial Category Banners State (Homepage Dual/Multi Banner Cards — Admin Full CRUD)
+  const [editorialBanners, setEditorialBanners] = useState([]);
+  const [bannerMsg, setBannerMsg] = useState('');
+  const [savingBanner, setSavingBanner] = useState(false);
+  const [editingBannerId, setEditingBannerId] = useState(null);
+  const [bannerImageUrl, setBannerImageUrl] = useState('');
+  const [bannerImageFile, setBannerImageFile] = useState(null);
+  const [bannerKicker, setBannerKicker] = useState('');
+  const [bannerTitle, setBannerTitle] = useState('');
+  const [bannerLinkText, setBannerLinkText] = useState('Shop Collection →');
+  const [bannerLink, setBannerLink] = useState('/products');
+  const bannerFormRef = useRef(null);
+  const bannerFileInputRef = useRef(null);
+
+  const fetchEditorialBanners = async () => {
+    const token = localStorage.getItem('adminToken');
+    if (!token) return;
+    try {
+      const res = await fetch('/api/admin/dashboard/editorial-banners', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.status === 401) {
+        adminLogout();
+        return;
+      }
+      if (res.ok) {
+        const data = await res.json();
+        setEditorialBanners(Array.isArray(data) ? data : []);
+      }
+    } catch (e) {
+      console.error('Error fetching editorial banners:', e);
+    }
+  };
+
+  const resetBannerForm = () => {
+    setEditingBannerId(null);
+    setBannerImageUrl('');
+    setBannerImageFile(null);
+    setBannerKicker('');
+    setBannerTitle('');
+    setBannerLinkText('Shop Collection →');
+    setBannerLink('/products');
+    if (bannerFileInputRef.current) bannerFileInputRef.current.value = '';
+  };
+
+  const handleStartEditBanner = (banner) => {
+    setEditingBannerId(banner.id);
+    setBannerImageUrl(banner.image_url || '');
+    setBannerImageFile(null);
+    setBannerKicker(banner.kicker || '');
+    setBannerTitle(banner.title || '');
+    setBannerLinkText(banner.link_text || 'Shop Collection →');
+    setBannerLink(banner.link || '/products');
+    setBannerMsg('');
+    if (bannerFileInputRef.current) bannerFileInputRef.current.value = '';
+    setTimeout(() => {
+      bannerFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
+  };
+
+  const handleSaveBanner = async (e) => {
+    e.preventDefault();
+    setBannerMsg('');
+    if (!editingBannerId && !bannerImageFile && !bannerImageUrl.trim()) {
+      setBannerMsg('❌ Please upload an image file or paste an image URL.');
+      return;
+    }
+    if (!bannerTitle.trim()) {
+      setBannerMsg('❌ Please enter a banner title.');
+      return;
+    }
+
+    setSavingBanner(true);
+    try {
+      const token = localStorage.getItem('adminToken');
+      const formData = new FormData();
+      if (bannerImageFile) formData.append('image', bannerImageFile);
+      if (bannerImageUrl.trim()) formData.append('image_url', bannerImageUrl.trim());
+      formData.append('kicker', bannerKicker.trim());
+      formData.append('title', bannerTitle.trim());
+      formData.append('link_text', bannerLinkText.trim() || 'Shop Collection →');
+      formData.append('link', bannerLink.trim() || '/products');
+
+      const path = editingBannerId
+        ? `/api/admin/dashboard/editorial-banners/${editingBannerId}`
+        : '/api/admin/dashboard/editorial-banners';
+      const url = bannerImageFile ? `${getUploadApiBase()}${path}` : path;
+      const method = editingBannerId ? 'PUT' : 'POST';
+
+      const res = await fetch(url, {
+        method,
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData
+      });
+      if (res.status === 401) {
+        adminLogout();
+        return;
+      }
+      const rawText = await res.text();
+      let data = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        throw new Error(`Upload failed (HTTP ${res.status}). Please try a smaller image or try again.`);
+      }
+      if (res.ok) {
+        setEditorialBanners(data.banners || []);
+        setBannerMsg(editingBannerId ? '✅ Editorial banner updated! Live on homepage.' : '✅ New editorial banner added! Live on homepage.');
+        resetBannerForm();
+        setTimeout(() => setBannerMsg(''), 5000);
+      } else {
+        setBannerMsg('❌ ' + (data.error || 'Failed to save editorial banner'));
+      }
+    } catch (err) {
+      setBannerMsg('❌ Error: ' + err.message);
+    } finally {
+      setSavingBanner(false);
+    }
+  };
+
+  const handleDeleteBanner = async (id) => {
+    if (!window.confirm('Delete this homepage editorial banner?')) return;
+    setBannerMsg('');
+    try {
+      const token = localStorage.getItem('adminToken');
+      const res = await fetch(`/api/admin/dashboard/editorial-banners/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.status === 401) {
+        adminLogout();
+        return;
+      }
+      const rawText = await res.text();
+      const data = rawText ? JSON.parse(rawText) : {};
+      if (res.ok) {
+        setEditorialBanners(data.banners || []);
+        if (editingBannerId === id) resetBannerForm();
+        setBannerMsg('✅ Editorial banner deleted.');
+        setTimeout(() => setBannerMsg(''), 4000);
+      } else {
+        setBannerMsg('❌ ' + (data.error || 'Failed to delete banner'));
+      }
+    } catch (err) {
+      setBannerMsg('❌ Error: ' + err.message);
+    }
+  };
+
   const getUploadApiBase = () => {
     const isLocal =
       typeof window !== 'undefined' &&
@@ -795,6 +944,7 @@ export default function AdminSettings() {
 
       fetchAdminsList();
       fetchHeroSlides();
+      fetchEditorialBanners();
       fetchHeroButtons();
       fetchScentFinderSettings();
       fetchOlfactoryLayers();
@@ -1370,6 +1520,206 @@ export default function AdminSettings() {
         </form>
       </div>
       </>
+      )}
+
+      {/* ─── TAB 1.5: EDITORIAL CATEGORY BANNERS MANAGER (Add / Update / Delete) ─── */}
+      {activeTab === 'banners' && (
+      <div className="admin-card" style={{ marginBottom: '1.5rem', border: '1.5px solid var(--admin-gold)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', marginBottom: '0.75rem' }}>
+          <div>
+            <h3 style={{ fontSize: '1.2rem', color: 'var(--admin-gold)', margin: 0 }}>
+              ✨ Editorial Category Banners (Gentlemen’s Reserve &amp; Botanical Elegance)
+            </h3>
+            <p style={{ fontSize: '0.84rem', color: 'var(--admin-text-muted)', marginTop: '4px' }}>
+              Add, update, replace images, change links, or delete the editorial collection banners shown below the homepage hero ({editorialBanners.length} active {editorialBanners.length === 1 ? 'banner' : 'banners'}).
+            </p>
+          </div>
+          <span className="admin-badge admin-badge-delivered">LIVE ON HOMEPAGE</span>
+        </div>
+
+        {bannerMsg && (
+          <div className={`admin-alert ${bannerMsg.startsWith('✅') ? 'admin-alert-success' : 'admin-alert-danger'}`} style={{ marginBottom: '1rem' }}>
+            {bannerMsg}
+          </div>
+        )}
+
+        {/* Active Editorial Banners Grid */}
+        {editorialBanners.length === 0 ? (
+          <div style={{ padding: '24px', textAlign: 'center', color: 'var(--admin-text-muted)', border: '1px dashed var(--admin-border)', borderRadius: '8px', marginBottom: '1.5rem' }}>
+            No editorial banners configured. This section is currently hidden on the homepage — add one below to display it.
+          </div>
+        ) : (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
+            {editorialBanners.map((banner, idx) => (
+              <div
+                key={banner.id}
+                style={{
+                  background: 'var(--admin-surface-2)',
+                  border: editingBannerId === banner.id ? '1.5px solid var(--admin-gold)' : '1px solid var(--admin-border)',
+                  borderRadius: '8px',
+                  overflow: 'hidden',
+                  display: 'flex',
+                  flexDirection: 'column'
+                }}
+              >
+                <div style={{ position: 'relative', height: '150px', background: '#111' }}>
+                  <img
+                    src={banner.image_url}
+                    alt={banner.title || `Banner ${idx + 1}`}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  />
+                  <span style={{
+                    position: 'absolute',
+                    top: '8px',
+                    left: '8px',
+                    background: 'rgba(0,0,0,0.78)',
+                    color: 'var(--admin-gold)',
+                    fontSize: '0.7rem',
+                    fontWeight: 700,
+                    padding: '2px 8px',
+                    borderRadius: '4px'
+                  }}>
+                    BANNER {idx + 1}
+                  </span>
+                </div>
+                <div style={{ padding: '12px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '10px' }}>
+                  <div>
+                    <div style={{ fontSize: '0.68rem', letterSpacing: '0.14em', color: 'var(--admin-gold)', fontWeight: 600, textTransform: 'uppercase' }}>
+                      {banner.kicker || 'NO KICKER'}
+                    </div>
+                    <div style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--admin-text-main)', marginTop: '2px' }}>
+                      {banner.title}
+                    </div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--admin-text-muted)', marginTop: '4px' }}>
+                      CTA: <strong>{banner.link_text || 'Shop Collection →'}</strong> &bull; Link: <code>{banner.link || '/products'}</code>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: '6px' }}>
+                    <button
+                      type="button"
+                      onClick={() => handleStartEditBanner(banner)}
+                      className="admin-btn admin-btn-secondary"
+                      style={{ flex: 1, justifyContent: 'center', padding: '7px 10px', fontSize: '0.76rem' }}
+                    >
+                      ✏️ Update
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteBanner(banner.id)}
+                      style={{
+                        flex: 1,
+                        background: 'rgba(255, 107, 107, 0.14)',
+                        color: '#FF6B6B',
+                        border: '1px solid rgba(255, 107, 107, 0.35)',
+                        borderRadius: '6px',
+                        padding: '7px 10px',
+                        fontSize: '0.76rem',
+                        cursor: 'pointer',
+                        fontWeight: 600
+                      }}
+                    >
+                      🗑️ Delete
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Add / Update Editorial Banner Form */}
+        <form ref={bannerFormRef} onSubmit={handleSaveBanner} style={{ borderTop: '1px solid var(--admin-border)', paddingTop: '1.25rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.85rem' }}>
+            <div style={{ fontSize: '0.92rem', fontWeight: 600, color: 'var(--admin-gold)' }}>
+              {editingBannerId ? '✏️ Update Selected Editorial Banner' : '➕ Add New Editorial Banner'}
+            </div>
+            {editingBannerId && (
+              <button type="button" onClick={resetBannerForm} className="admin-btn admin-btn-secondary" style={{ padding: '4px 10px', fontSize: '0.75rem' }}>
+                Cancel Edit
+              </button>
+            )}
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.85rem' }}>
+            <div className="admin-form-group" style={{ marginBottom: 0 }}>
+              <label className="admin-label">Upload Banner Image</label>
+              <input
+                ref={bannerFileInputRef}
+                type="file"
+                accept="image/*"
+                className="admin-input"
+                onChange={(e) => setBannerImageFile(e.target.files?.[0] || null)}
+                style={{ padding: '8px' }}
+              />
+            </div>
+
+            <div className="admin-form-group" style={{ marginBottom: 0 }}>
+              <label className="admin-label">Or Paste Image URL</label>
+              <input
+                type="text"
+                className="admin-input"
+                placeholder="https://... or /uploads/..."
+                value={bannerImageUrl}
+                onChange={(e) => setBannerImageUrl(e.target.value)}
+              />
+            </div>
+
+            <div className="admin-form-group" style={{ marginBottom: 0 }}>
+              <label className="admin-label">Top Kicker / Notes Label</label>
+              <input
+                type="text"
+                className="admin-input"
+                placeholder="e.g. WOODY • AMBER • OUD"
+                value={bannerKicker}
+                onChange={(e) => setBannerKicker(e.target.value)}
+              />
+            </div>
+
+            <div className="admin-form-group" style={{ marginBottom: 0 }}>
+              <label className="admin-label">Banner Title *</label>
+              <input
+                type="text"
+                className="admin-input"
+                placeholder="e.g. Gentlemen’s Reserve"
+                value={bannerTitle}
+                onChange={(e) => setBannerTitle(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="admin-form-group" style={{ marginBottom: 0 }}>
+              <label className="admin-label">Action Link Text</label>
+              <input
+                type="text"
+                className="admin-input"
+                placeholder="Shop Collection →"
+                value={bannerLinkText}
+                onChange={(e) => setBannerLinkText(e.target.value)}
+              />
+            </div>
+
+            <div className="admin-form-group" style={{ marginBottom: 0 }}>
+              <label className="admin-label">Destination Link</label>
+              <input
+                type="text"
+                className="admin-input"
+                placeholder="/products?category=1 or /products"
+                value={bannerLink}
+                onChange={(e) => setBannerLink(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            className="admin-btn admin-btn-primary"
+            style={{ marginTop: '1rem', padding: '10px 24px' }}
+            disabled={savingBanner}
+          >
+            {savingBanner ? 'Saving...' : editingBannerId ? 'Save Banner Changes' : '+ Add Editorial Banner'}
+          </button>
+        </form>
+      </div>
       )}
 
       {/* ─── TAB 2: SIGNATURE SCENT FINDER SECTION MANAGER ─── */}

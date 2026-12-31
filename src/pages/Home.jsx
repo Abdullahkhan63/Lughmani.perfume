@@ -17,6 +17,26 @@ export default function Home() {
   const [featuredProducts, setFeaturedProducts] = useState(() => readCache('lp_cache_featured_v1', []));
   const [allProducts, setAllProducts] = useState(() => readCache('lp_cache_products_v1', []));
   const [categories, setCategories] = useState(() => readCache('lp_cache_categories_v1', []));
+  const [editorialBanners, setEditorialBanners] = useState(() =>
+    readCache('lp_cache_editorial_banners_v1', [
+      {
+        id: 'banner-1',
+        kicker: 'WOODY • AMBER • OUD',
+        title: 'Gentlemen’s Reserve',
+        link_text: 'Shop Collection →',
+        link: '/products?category=1',
+        image_url: 'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1000&q=80'
+      },
+      {
+        id: 'banner-2',
+        kicker: 'ROSE • JASMINE • MUSK',
+        title: 'Botanical Elegance',
+        link_text: 'Shop Collection →',
+        link: '/products?category=2',
+        image_url: 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=1000&q=80'
+      }
+    ])
+  );
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [loading, setLoading] = useState(() => readCache('lp_cache_featured_v1', []).length === 0 && readCache('lp_cache_products_v1', []).length === 0);
   const [deliverySettings, setDeliverySettings] = useState(null);
@@ -152,6 +172,16 @@ export default function Home() {
       .then(res => res.json())
       .then(data => { if (data) setOlfactoryConfig(prev => ({ ...prev, ...data })); })
       .catch(() => {});
+
+    fetch('/api/settings/editorial-banners')
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data)) {
+          setEditorialBanners(data);
+          try { localStorage.setItem('lp_cache_editorial_banners_v1', JSON.stringify(data)); } catch {}
+        }
+      })
+      .catch(() => {});
   }, []);
 
   // Apply Admin's default curated perfume if set
@@ -243,38 +273,51 @@ export default function Home() {
         </div>
       </div>
 
-      {/* ─── 2. ROSIN DUAL EDITORIAL CATEGORY BANNERS ─── */}
-      <section className="rosin-dual-banners reveal-3d">
-        <div className="container">
-          <div className="rosin-dual-grid">
-            <div className="rosin-banner-card" onClick={() => navigate('/products?category=1')}>
-              <img
-                src="https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1000&q=80"
-                alt="Gentlemen Woody & Oud Collection"
-              />
-              <div className="rosin-banner-overlay" />
-              <div className="rosin-banner-text">
-                <span className="rosin-banner-kicker">WOODY • AMBER • OUD</span>
-                <h3>Gentlemen’s Reserve</h3>
-                <span className="rosin-banner-link">Shop Collection →</span>
-              </div>
-            </div>
-
-            <div className="rosin-banner-card" onClick={() => navigate('/products?category=2')}>
-              <img
-                src="https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=1000&q=80"
-                alt="Ladies Floral & Botanical Collection"
-              />
-              <div className="rosin-banner-overlay" />
-              <div className="rosin-banner-text">
-                <span className="rosin-banner-kicker">ROSE • JASMINE • MUSK</span>
-                <h3>Botanical Elegance</h3>
-                <span className="rosin-banner-link">Shop Collection →</span>
-              </div>
+      {/* ─── 2. ROSIN EDITORIAL CATEGORY BANNERS (Admin Full CRUD) ─── */}
+      {editorialBanners.length > 0 && (
+        <section className="rosin-dual-banners reveal-3d">
+          <div className="container">
+            <div
+              className="rosin-dual-grid"
+              style={
+                editorialBanners.length === 1
+                  ? { gridTemplateColumns: '1fr' }
+                  : editorialBanners.length >= 3
+                    ? { gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))' }
+                    : undefined
+              }
+            >
+              {editorialBanners.map((banner) => {
+                const href = banner.link || '/products';
+                const isExternal = /^https?:\/\//i.test(href);
+                const handleBannerClick = () => {
+                  if (isExternal) {
+                    window.open(href, '_blank', 'noopener,noreferrer');
+                  } else {
+                    navigate(href);
+                  }
+                };
+                return (
+                  <div key={banner.id} className="rosin-banner-card" onClick={handleBannerClick}>
+                    <img
+                      src={banner.image_url}
+                      alt={banner.title || 'Lughmani Collection'}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <div className="rosin-banner-overlay" />
+                    <div className="rosin-banner-text">
+                      {banner.kicker && <span className="rosin-banner-kicker">{banner.kicker}</span>}
+                      <h3>{banner.title}</h3>
+                      {banner.link_text && <span className="rosin-banner-link">{banner.link_text}</span>}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ─── 3. ROSIN OLFACTORY SCENT NOTE PYRAMID (Admin Full CRUD) ─── */}
       {olfactoryConfig.enabled !== false && (olfactoryConfig.cards || []).length > 0 && (

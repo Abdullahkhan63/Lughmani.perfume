@@ -1,7 +1,18 @@
 const express = require('express');
-const { getDeliverySettings, getHeroSlides, getScentFinderSettings, getOlfactoryLayers, getHeroButtons, getStoreInfo, getShippingReturnsPolicy } = require('../services/settingsService');
+const { getDeliverySettings, getHeroSlides, getScentFinderSettings, getOlfactoryLayers, getHeroButtons, getStoreInfo, getShippingReturnsPolicy, getEditorialBanners } = require('../services/settingsService');
 
 const router = express.Router();
+
+// GET /api/settings/editorial-banners - Public endpoint for Homepage Editorial Category Banners
+router.get('/editorial-banners', async (req, res) => {
+  try {
+    const banners = await getEditorialBanners();
+    res.json(banners);
+  } catch (err) {
+    console.error('Fetch editorial banners error:', err);
+    res.status(500).json({ error: 'Failed to fetch editorial banners.' });
+  }
+});
 
 // GET /api/settings/hero-buttons - Public endpoint for Hero CTA buttons
 router.get('/hero-buttons', async (req, res) => {

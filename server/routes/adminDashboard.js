@@ -1,7 +1,7 @@
 const express = require('express');
 const { getPool, sql } = require('../config/db');
 const { adminAuthMiddleware } = require('../middleware/auth');
-const { getDeliverySettings, updateDeliverySettings, getHeroSlides, saveHeroSlides, getScentFinderSettings, saveScentFinderSettings, getOlfactoryLayers, saveOlfactoryLayers, getHeroButtons, saveHeroButtons, getStoreInfo, saveStoreInfo, getShippingReturnsPolicy, saveShippingReturnsPolicy, DEFAULT_SHIPPING_RETURNS_POLICY } = require('../services/settingsService');
+const { getDeliverySettings, updateDeliverySettings, getHeroSlides, saveHeroSlides, getScentFinderSettings, saveScentFinderSettings, getOlfactoryLayers, saveOlfactoryLayers, getHeroButtons, saveHeroButtons, getStoreInfo, saveStoreInfo, getShippingReturnsPolicy, saveShippingReturnsPolicy, DEFAULT_SHIPPING_RETURNS_POLICY, getEditorialBanners, saveEditorialBanners } = require('../services/settingsService');
 const { upload, processProductImage } = require('../middleware/upload');
 
 const router = express.Router();
@@ -416,6 +416,118 @@ router.delete('/hero-slides/:id', async (req, res) => {
   } catch (err) {
     console.error('Delete hero slide error:', err);
     res.status(500).json({ error: 'Failed to delete hero slide: ' + err.message });
+  }
+});
+
+// ═══════════════════════════════════════════════════
+// EDITORIAL CATEGORY BANNERS MANAGEMENT (Admin Full CRUD)
+// ═══════════════════════════════════════════════════
+
+// GET /api/admin/dashboard/editorial-banners
+router.get('/editorial-banners', async (req, res) => {
+  try {
+    const banners = await getEditorialBanners();
+    res.json(banners);
+  } catch (err) {
+    console.error('Fetch admin editorial banners error:', err);
+    res.status(500).json({ error: 'Failed to fetch editorial banners.' });
+  }
+});
+
+// POST /api/admin/dashboard/editorial-banners - Add a new editorial banner card
+router.post('/editorial-banners', upload.single('image'), processProductImage, async (req, res) => {
+  try {
+    let imageUrl = (req.body.image_url || '').trim();
+    if (req.file && req.file.url) {
+      imageUrl = req.file.url;
+    }
+
+    if (!imageUrl) {
+      return res.status(400).json({ error: 'Please upload an image file or provide an image URL.' });
+    }
+
+    const banners = await getEditorialBanners();
+    const newBanner = {
+      id: 'banner-' + Date.now(),
+      kicker: (req.body.kicker || 'SIGNATURE COLLECTION').trim(),
+      title: (req.body.title || 'New Collection').trim(),
+      link_text: (req.body.link_text || 'Shop Collection →').trim(),
+      link: (req.body.link || '/products').trim(),
+      image_url: imageUrl
+    };
+
+    const updated = await saveEditorialBanners([...banners, newBanner]);
+    res.status(201).json({
+      message: 'Editorial banner added successfully!',
+      banner: newBanner,
+      banners: updated
+    });
+  } catch (err) {
+    console.error('Add editorial banner error:', err);
+    res.status(500).json({ error: 'Failed to add editorial banner: ' + err.message });
+  }
+});
+
+// PUT /api/admin/dashboard/editorial-banners/:id - Update an existing editorial banner card
+router.put('/editorial-banners/:id', upload.single('image'), processProductImage, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const banners = await getEditorialBanners();
+    const index = banners.findIndex((b) => b.id === id);
+
+    if (index === -1) {
+      return res.status(404).json({ error: 'Editorial banner not found.' });
+    }
+
+    let imageUrl = (req.body.image_url || '').trim();
+    if (req.file && req.file.url) {
+      imageUrl = req.file.url;
+    }
+
+    const existing = banners[index];
+    const updatedBanner = {
+      ...existing,
+      image_url: imageUrl || existing.image_url,
+      kicker: req.body.kicker !== undefined ? req.body.kicker.trim() : existing.kicker,
+      title: req.body.title !== undefined ? req.body.title.trim() : existing.title,
+      link_text: req.body.link_text !== undefined ? req.body.link_text.trim() : existing.link_text,
+      link: req.body.link !== undefined ? req.body.link.trim() : existing.link
+    };
+
+    const nextBanners = [...banners];
+    nextBanners[index] = updatedBanner;
+    const saved = await saveEditorialBanners(nextBanners);
+
+    res.json({
+      message: 'Editorial banner updated successfully!',
+      banner: updatedBanner,
+      banners: saved
+    });
+  } catch (err) {
+    console.error('Update editorial banner error:', err);
+    res.status(500).json({ error: 'Failed to update editorial banner: ' + err.message });
+  }
+});
+
+// DELETE /api/admin/dashboard/editorial-banners/:id - Delete an editorial banner card
+router.delete('/editorial-banners/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const banners = await getEditorialBanners();
+    const filtered = banners.filter((b) => b.id !== id);
+
+    if (filtered.length === banners.length) {
+      return res.status(404).json({ error: 'Editorial banner not found.' });
+    }
+
+    const saved = await saveEditorialBanners(filtered);
+    res.json({
+      message: 'Editorial banner deleted successfully!',
+      banners: saved
+    });
+  } catch (err) {
+    console.error('Delete editorial banner error:', err);
+    res.status(500).json({ error: 'Failed to delete editorial banner: ' + err.message });
   }
 });
 

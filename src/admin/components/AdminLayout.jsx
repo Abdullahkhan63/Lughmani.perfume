@@ -17,6 +17,7 @@ import {
 
 const SETTINGS_SUBITEMS = [
   { tab: 'hero', label: 'Hero & Buttons' },
+  { tab: 'banners', label: 'Editorial Banners' },
   { tab: 'scent-finder', label: 'Scent Finder' },
   { tab: 'olfactory', label: 'Olfactory Layers' },
   { tab: 'product-details', label: 'Product Details' },

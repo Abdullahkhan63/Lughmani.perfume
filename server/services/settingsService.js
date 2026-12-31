@@ -631,6 +631,82 @@ async function saveShippingReturnsPolicy(content) {
   return cachedShippingPolicy;
 }
 
+// ─── EDITORIAL CATEGORY BANNERS (Homepage Dual/Multi Banner Cards — Admin Full CRUD) ───
+const DEFAULT_EDITORIAL_BANNERS = [
+  {
+    id: 'banner-1',
+    kicker: 'WOODY • AMBER • OUD',
+    title: 'Gentlemen’s Reserve',
+    link_text: 'Shop Collection →',
+    link: '/products?category=1',
+    image_url: 'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1000&q=80'
+  },
+  {
+    id: 'banner-2',
+    kicker: 'ROSE • JASMINE • MUSK',
+    title: 'Botanical Elegance',
+    link_text: 'Shop Collection →',
+    link: '/products?category=2',
+    image_url: 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=1000&q=80'
+  }
+];
+
+let cachedEditorialBanners = [...DEFAULT_EDITORIAL_BANNERS];
+
+async function getEditorialBanners() {
+  try {
+    const pool = await getPool();
+    await ensureSettingsTable(pool);
+
+    let raw = null;
+    if (pool.isNeon) {
+      const res = await pool.rawPool.query("SELECT value FROM Settings WHERE key = 'editorial_banners'");
+      if (res.rows && res.rows.length > 0) raw = res.rows[0].value;
+    } else {
+      const res = await pool.request().query("SELECT [value] FROM Settings WHERE [key] = 'editorial_banners'");
+      if (res.recordset && res.recordset.length > 0) raw = res.recordset[0].value;
+    }
+
+    if (raw !== null) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        cachedEditorialBanners = parsed;
+      }
+    }
+  } catch (err) {
+    console.error('Error reading editorial_banners from DB (using cache):', err.message);
+  }
+  return cachedEditorialBanners;
+}
+
+async function saveEditorialBanners(banners) {
+  const pool = await getPool();
+  await ensureSettingsTable(pool);
+  const clean = Array.isArray(banners) ? banners : [];
+  const val = JSON.stringify(clean);
+
+  if (pool.isNeon) {
+    await pool.rawPool.query(`
+      INSERT INTO Settings (key, value, updated_at)
+      VALUES ('editorial_banners', $1, CURRENT_TIMESTAMP)
+      ON CONFLICT (key) DO UPDATE
+      SET value = EXCLUDED.value, updated_at = CURRENT_TIMESTAMP
+    `, [val]);
+  } else {
+    await pool.request()
+      .input('val', sql.NVarChar, val)
+      .query(`
+        IF EXISTS (SELECT 1 FROM Settings WHERE [key] = 'editorial_banners')
+          UPDATE Settings SET [value] = @val, updated_at = GETDATE() WHERE [key] = 'editorial_banners'
+        ELSE
+          INSERT INTO Settings ([key], [value]) VALUES ('editorial_banners', @val)
+      `);
+  }
+
+  cachedEditorialBanners = clean;
+  return cachedEditorialBanners;
+}
+
 module.exports = {
   getDeliverySettings,
   updateDeliverySettings,
@@ -652,5 +728,8 @@ module.exports = {
   DEFAULT_STORE_INFO,
   getShippingReturnsPolicy,
   saveShippingReturnsPolicy,
-  DEFAULT_SHIPPING_RETURNS_POLICY
+  DEFAULT_SHIPPING_RETURNS_POLICY,
+  getEditorialBanners,
+  saveEditorialBanners,
+  DEFAULT_EDITORIAL_BANNERS
 };
